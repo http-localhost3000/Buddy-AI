@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Buddy — Intelligent AI Agent</title>
+  
+  <!-- Website Favicon & Brand Mascot Logo -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- GSAP for World-Class Fluid Motion -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Markdown & Code Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    @keyframes load-line-fill {
+      0% { width: 0%; opacity: 0.85; }
+      35% { width: 48%; opacity: 1; }
+      70% { width: 82%; opacity: 1; }
+      100% { width: 100%; opacity: 1; }
+    }
+    .animate-load-line {
+      animation: load-line-fill 3.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .auth-input-container {
+      display: flex !important;
+      align-items: center !important;
+      height: 48px !important;
+      padding: 0 16px !important;
+      background: rgba(0, 0, 0, 0.55) !important;
+      border: 1px solid rgba(255, 110, 20, 0.22) !important;
+      border-radius: 14px !important;
+      transition: all 0.2s ease !important;
+      cursor: text !important;
+      box-sizing: border-box !important;
+    }
+    .auth-input-container:focus-within {
+      border-color: #FF6E05 !important;
+      box-shadow: 0 0 0 1px rgba(255, 110, 5, 0.4), 0 0 16px rgba(255, 100, 0, 0.2) !important;
+    }
+    .auth-input-container input {
+      width: 100% !important;
+      height: 32px !important;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif !important;
+      font-size: 14px !important;
+      line-height: 32px !important;
+      color: #ffffff !important;
+      box-sizing: border-box !important;
+    }
+    .auth-input-container input::placeholder {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif !important;
+      color: #64748b !important;
+      font-size: 14px !important;
+      line-height: 32px !important;
+    }
+    * {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Full-Screen Web Background with Signature Amber/Obsidian Lighting */
+    .website-canvas {
+      background: radial-gradient(110% 50% at 50% 0%, #451506 0%, #1c0803 35%, #080201 70%, #020100 100%);
+    }
+
+    /* Pure Orange Kimi Mascot */
+    .orange-kimi-orb {
+      background: radial-gradient(circle at 35% 30%, #FFA84D 0%, #FF6E05 45%, #D64600 75%, #8A2600 100%);
+      box-shadow: 0 0 50px rgba(255, 110, 5, 0.6), 0 0 95px rgba(255, 75, 0, 0.3), inset 0 -5px 14px rgba(0, 0, 0, 0.45);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .orange-kimi-mini {
+      background: radial-gradient(circle at 35% 30%, #FFA84D 0%, #FF6E05 50%, #D64600 85%, #8A2600 100%);
+      box-shadow: 0 0 14px rgba(255, 110, 5, 0.65);
+    }
+
+    /* Mascot Eyes (Exact size, vertical orientation & 1:1:1 spacing from reference) */
+    .kimi-eye {
+      width: 15px;
+      height: 20px;
+      background-color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.95);
+      display: block;
+      will-change: transform;
+    }
+
+    .kimi-eye-mini {
+      width: 4.5px;
+      height: 6px;
+      background-color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.95);
+      display: block;
+      will-change: transform;
+    }
+
+    /* Classy User Message Pill matching ChatGPT / Kimi standards (left-aligned text for natural multi-line flow) */
+    .user-bubble {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+      width: fit-content;
+      max-width: 72%;
+      min-width: 52px;
+      min-height: 38px;
+      padding: 9px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(38, 14, 5, 0.94) 0%, rgba(18, 6, 2, 0.98) 100%);
+      border: 1px solid rgba(255, 125, 40, 0.32);
+      color: #F8EFEA;
+      font-size: 14.5px;
+      font-weight: 450;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 160, 90, 0.18);
+      white-space: pre-wrap;
+      word-break: break-word;
+      transition: all 0.2s ease;
+    }
+    .user-bubble:hover {
+      border-color: rgba(255, 140, 50, 0.45);
+    }
+
+    /* Sidebar collapse transition & state */
+    #sidebar {
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), margin-left 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+    @media (min-width: 768px) {
+      #sidebar.collapsed {
+        margin-left: -19rem;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 140, 60, 0.2); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 140, 60, 0.4); }
+
+    /* Markdown prose styles */
+    .prose p { margin-bottom: 0.6rem; line-height: 1.6; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose pre {
+      background: #0d0402 !important;
+      border: 1px solid rgba(255, 120, 40, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+    .prose code {
+      color: #ffb885;
+      background: rgba(255, 100, 20, 0.12);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      font-family: monospace;
+    }
+    .prose pre code {
+      background: transparent !important;
+      padding: 0 !important;
+      color: #f1ede8;
+    }
+    .prose strong { color: #ffffff; }
+    .prose ul, .prose ol { margin-left: 1.25rem; margin-bottom: 0.6rem; }
+    .prose li { margin-bottom: 0.25rem; }
+
+    /* Typewriter Cursor (Glowing Orange Pill) */
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .typewriter-cursor {
+      display: inline-block;
+      width: 4px;
+      height: 14.5px;
+      margin-left: 3px;
+      vertical-align: -1.5px;
+      background: #FF7823;
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(255, 120, 35, 0.9);
+      animation: cursorBlink 0.65s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-black text-slate-100 flex h-screen w-screen overflow-hidden antialiased selection:bg-orange-600 selection:text-white p-0 md:p-3 gap-3">
+
+  <!-- Fullscreen OAuth Success Screen (Simple, Clean & Classy) -->
+  <div id="oauthSplashCover" class="fixed inset-0 z-[100] website-canvas flex items-center justify-center p-4 backdrop-blur-2xl" style="display: none;">
+    
+    <!-- Ambient Warm Glow behind the Card -->
+    <div class="absolute w-96 h-96 rounded-full bg-orange-600/15 blur-[120px] pointer-events-none"></div>
+
+    <!-- Centered Glass Card -->
+    <div id="oauthSplashCard" class="relative w-full max-w-sm bg-[#160602]/95 border border-orange-500/35 rounded-3xl p-8 text-center space-y-5 shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_50px_rgba(255,100,0,0.22),inset_0_1px_0_rgba(255,170,100,0.2)]">
+      
+      <!-- Exact Sidebar Buddy AI Symbol -->
+      <div class="flex justify-center items-center">
+        <div id="splashMascot" class="w-9 h-9 rounded-full orange-kimi-mini flex items-center justify-center shadow-lg relative select-none">
+          <div class="flex items-center gap-[4.5px] z-10">
+            <div class="kimi-eye-mini"></div>
+            <div class="kimi-eye-mini"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="space-y-1.5">
+        <h2 id="oauthSplashTitle" class="text-xl font-bold text-white tracking-tight">Signed in successfully!</h2>
+        <p id="oauthSplashSub" class="text-xs text-orange-200/80 leading-relaxed">Welcome back! Opening your workspace...</p>
+      </div>
+
+      <!-- Horizontal Glowing Loading Line (Animates immediately upon render without delay) -->
+      <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden border border-white/5 mt-2">
+        <div id="oauthLoadingLine" class="h-full bg-gradient-to-r from-[#FF8811] via-[#FF4500] to-emerald-400 rounded-full shadow-[0_0_12px_rgba(255,110,5,0.75)] animate-load-line"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Fullscreen Sign Out Success Screen (Clean, Smooth & Aesthetic) -->
+  <div id="signOutSplashCover" class="fixed inset-0 z-[100] website-canvas flex items-center justify-center p-4 backdrop-blur-2xl" style="display: none; opacity: 0;">
+    
+    <!-- Ambient Warm Glow behind the Card -->
+    <div class="absolute w-96 h-96 rounded-full bg-orange-600/15 blur-[120px] pointer-events-none"></div>
+
+    <!-- Centered Glass Card -->
+    <div id="signOutSplashCard" class="relative w-full max-w-sm bg-[#160602]/95 border border-orange-500/35 rounded-3xl p-8 text-center space-y-5 shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_50px_rgba(255,100,0,0.22),inset_0_1px_0_rgba(255,170,100,0.2)]">
+      
+      <!-- Exact Sidebar Buddy AI Symbol -->
+      <div class="flex justify-center items-center">
+        <div id="signOutSplashMascot" class="w-9 h-9 rounded-full orange-kimi-mini flex items-center justify-center shadow-lg relative select-none">
+          <div class="flex items-center gap-[4.5px] z-10">
+            <div class="kimi-eye-mini"></div>
+            <div class="kimi-eye-mini"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="space-y-1.5">
+        <h2 id="signOutSplashTitle" class="text-xl font-bold text-white tracking-tight">Signed out successfully!</h2>
+        <p id="signOutSplashSub" class="text-xs text-orange-200/80 leading-relaxed">Securing your session... See you soon!</p>
+      </div>
+
+      <!-- Horizontal Glowing Loading Line -->
+      <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden border border-white/5 mt-2">
+        <div id="signOutLoadingLine" class="h-full bg-gradient-to-r from-[#FF8811] via-[#FF4500] to-emerald-400 rounded-full shadow-[0_0_12px_rgba(255,110,5,0.75)]"></div>
+      </div>
+
+    </div>
+  </div>
+  <script>
+    // Early immediate check before DOM paint: parse user info and detect new vs returning user
+    (function() {
+      const hash = window.location.hash || "";
+      const isOAuth = hash.includes("access_token") || 
+                      window.location.search.includes("code=") || 
+                      localStorage.getItem("buddy_oauth_pending") === "true";
+      
+      if (isOAuth) {
+        const splash = document.getElementById("oauthSplashCover");
+        if (splash) splash.style.display = "flex";
+
+        // Extract user payload from JWT in URL hash
+        try {
+          const match = hash.match(/access_token=([^&]+)/);
+          if (match && match[1]) {
+            const token = match[1];
+            const payloadBase64 = token.split(".")[1];
+            const payload = JSON.parse(atob(payloadBase64.replace(/-/g, "+").replace(/_/g, "/")));
+            const name = payload?.user_metadata?.full_name || payload?.user_metadata?.name || payload?.email?.split("@")[0] || "";
+            const userId = payload?.sub;
+
+            // Check if this user account was created in the last 60 seconds OR has never been seen on this device
+            const createdAtSec = payload?.created_at ? new Date(payload.created_at).getTime() / 1000 : 0;
+            const nowSec = Date.now() / 1000;
+            const isBrandNewAccount = (nowSec - createdAtSec) < 65 || !localStorage.getItem(`buddy_known_user_${userId}`);
+
+            const titleEl = document.getElementById("oauthSplashTitle");
+            const subEl = document.getElementById("oauthSplashSub");
+
+            if (isBrandNewAccount) {
+              if (titleEl) titleEl.textContent = "Welcome to Buddy AI!";
+              if (subEl) subEl.textContent = name ? `Glad to have you here, ${name}! Setting up your workspace...` : "Setting up your personal workspace...";
+            } else {
+              if (titleEl) titleEl.textContent = "Signed in successfully!";
+              if (subEl) subEl.textContent = name ? `Welcome back, ${name}! Opening your workspace...` : "Opening your workspace...";
+            }
+
+            // Mark user as known on this device
+            if (userId) {
+              localStorage.setItem(`buddy_known_user_${userId}`, "true");
+            }
+          }
+        } catch (e) {}
+      }
+    })();
+  </script>
+
+  <!-- Mobile Backdrop for Sidebar -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
+  <!-- ==================== IPHONE-STYLE FLOATING ROUNDED SIDEBAR ==================== -->
+  <aside id="sidebar" class="fixed md:relative top-0 bottom-0 left-0 w-72 h-full md:h-[calc(100vh-1.5rem)] rounded-none md:rounded-[32px] bg-[#120502]/90 backdrop-blur-3xl border-r md:border border-orange-500/20 flex flex-col shrink-0 z-50 shadow-[0_25px_60px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,170,100,0.18)] overflow-hidden -translate-x-full md:translate-x-0">
+    
+    <!-- Sidebar Header (iOS style) -->
+    <div class="p-4 pt-5 border-b border-orange-500/15 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Orange Kimi Mascot in Sidebar -->
+        <div class="w-8 h-8 rounded-full orange-kimi-mini flex items-center justify-center shrink-0 shadow-md relative">
+          <div class="flex items-center gap-[4.5px] z-10">
+            <div class="kimi-eye-mini"></div>
+            <div class="kimi-eye-mini"></div>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-semibold text-white tracking-wide text-sm">Buddy AI</h1>
+          <p class="text-[11px] text-orange-400/80 font-normal">Intelligent Agent</p>
+        </div>
+      </div>
+      <button onclick="createNewChat()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition active:scale-95 shadow-sm" title="New Chat">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- iOS Segmented Control Tabs with Sliding Pill -->
+    <div class="p-3">
+      <div class="relative p-1 rounded-full bg-black/60 border border-white/5 flex shadow-inner">
+        <!-- Smooth Sliding Active Pill Indicator -->
+        <div id="tabIndicator" class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-gradient-to-r from-[#C44708] to-[#8A2504] shadow-md border border-orange-400/30 z-0 pointer-events-none"></div>
+
+        <button onclick="switchTab('chats')" id="tabBtnChats" class="relative z-10 flex-1 py-1.5 px-3 rounded-full text-xs font-medium transition-colors flex items-center justify-center gap-1.5 text-white">
+          <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Chats
+        </button>
+        <button onclick="switchTab('notes')" id="tabBtnNotes" class="relative z-10 flex-1 py-1.5 px-3 rounded-full text-xs font-medium transition-colors flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Notes <span id="notesCountBadge" class="bg-orange-500/25 text-orange-300 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Content Slider (overflow hidden for smooth slide) -->
+    <div class="flex-1 overflow-hidden relative">
+      <div id="tabSlider" class="flex h-full" style="width: 200%; transition: none;">
+        <!-- Tab 1: Chat Sessions -->
+        <div id="chatsTab" class="w-1/2 h-full overflow-y-auto px-3 pb-3 space-y-1.5">
+          <div class="text-[11px] font-semibold tracking-wider uppercase text-slate-500 px-2 py-1">Recent Conversations</div>
+          <div id="chatHistoryList" class="space-y-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Saved Notes -->
+        <div id="notesTab" class="w-1/2 h-full overflow-y-auto px-3 pb-3 space-y-2">
+          <div class="flex items-center justify-between px-2 py-1">
+            <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-500">Saved Notes</span>
+            <div class="flex items-center gap-2">
+              <button id="refreshNotesBtn" onclick="refreshNotes()" class="text-xs text-orange-400 hover:text-orange-300 p-1 rounded-lg hover:bg-white/5 transition active:scale-90" title="Refresh notes">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="openNoteModal()" class="text-xs text-orange-300 bg-orange-500/15 hover:bg-orange-500/30 border border-orange-500/25 hover:border-orange-500/45 px-2.5 py-1 rounded-full flex items-center gap-1 transition-all active:scale-95" title="Save a new note">
+                <i data-lucide="plus" class="w-3 h-3"></i> New
+              </button>
+            </div>
+          </div>
+          <div id="notesList" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Note Modal -->
+    <div id="noteModal" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-[28px] overflow-hidden">
+      <div class="bg-[#1a0a04] border border-orange-500/25 rounded-2xl p-5 w-[90%] max-w-sm shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-orange-300 flex items-center gap-1.5">
+            <i data-lucide="file-plus" class="w-4 h-4"></i> New Note
+          </h3>
+          <button onclick="closeNoteModal()" class="text-slate-500 hover:text-white transition p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <input
+          id="noteTitle"
+          type="text"
+          placeholder="Title"
+          class="w-full h-10 bg-black/40 border border-orange-500/15 focus:border-orange-500/50 rounded-xl px-3.5 py-0 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-orange-500/20 transition leading-normal"
+        />
+        <textarea
+          id="noteContent"
+          rows="4"
+          placeholder="Write your note here..."
+          class="w-full bg-black/40 border border-orange-500/15 focus:border-orange-500/50 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-orange-500/20 resize-none transition"
+        ></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button onclick="closeNoteModal()" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg transition">Cancel</button>
+          <button onclick="saveNoteFromModal()" class="text-xs font-medium text-white bg-gradient-to-r from-[#C44708] to-[#8A2504] hover:from-[#d94f0a] hover:to-[#a02d06] px-4 py-1.5 rounded-full shadow-md transition-all active:scale-95 flex items-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Note Modal -->
+    <div id="noteViewerModal" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-[28px] overflow-hidden">
+      <div class="bg-[#1a0a04] border border-orange-500/25 rounded-2xl p-5 w-[90%] max-w-sm shadow-2xl space-y-3 max-h-[80%] flex flex-col">
+        <div class="flex items-center justify-between shrink-0">
+          <h3 id="noteViewerTitle" class="text-sm font-semibold text-orange-300 truncate pr-2 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+            <span>Note Title</span>
+          </h3>
+          <button onclick="closeNoteViewer()" class="text-slate-500 hover:text-white transition p-1 shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="text-[10px] text-slate-600 shrink-0" id="noteViewerDate"></div>
+        <div class="overflow-y-auto flex-1 pr-1">
+          <p id="noteViewerContent" class="text-[13px] text-slate-200 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/5 shrink-0">
+          <button onclick="copyNoteContent()" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> Copy
+          </button>
+          <button onclick="closeNoteViewer()" class="text-xs font-medium text-white bg-gradient-to-r from-[#C44708] to-[#8A2504] px-4 py-1.5 rounded-full shadow-md transition-all active:scale-95">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Profile & Sign Out Footer in Sidebar -->
+    <div id="sidebarUserFooter" class="p-3 border-t border-orange-500/15 bg-black/40 flex items-center justify-between text-xs gap-2">
+      <div id="userInfoPill" class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-sm" id="userAvatar">
+          ?
+        </div>
+        <div class="min-w-0 flex-1">
+          <p id="userEmailText" class="text-xs font-semibold text-slate-100 truncate">Not signed in</p>
+          <span id="userStatusBadge" class="text-[10px] text-orange-400/80 truncate block">Guest</span>
+        </div>
+      </div>
+      <button id="authActionBtn" onclick="handleAuthAction()" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/30 transition active:scale-95 shrink-0">
+        Sign In
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ==================== MAIN FULL-SCREEN CHAT STAGE ==================== -->
+  <main class="flex-1 flex flex-col h-full md:h-[calc(100vh-1.5rem)] website-canvas relative overflow-hidden rounded-none md:rounded-[32px] border-0 md:border border-orange-500/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+    
+    <!-- Floating Manual Sidebar Toggle / Shift Button -->
+    <button
+      id="sidebarToggleBtn"
+      onclick="toggleSidebar()"
+      class="absolute top-4 left-4 z-40 p-2.5 rounded-2xl bg-[#140602]/80 hover:bg-[#200903] border border-orange-500/20 hover:border-orange-500/40 text-slate-300 hover:text-white shadow-lg transition-all active:scale-95 group flex items-center gap-2 text-xs backdrop-blur-md"
+      title="Toggle Sidebar (Ctrl + B)"
+    >
+      <svg
+        id="sidebarToggleIcon"
+        class="w-4 h-4 text-orange-400 group-hover:scale-110 transition"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <!-- Left panel: Filled when open, Hollow when closed -->
+        <path
+          id="sidebarIconLeftPanel"
+          d="M3 5a2 2 0 0 1 2-2h4v18H5a2 2 0 0 1-2-2z"
+          fill="currentColor"
+          stroke="none"
+          class="transition-all duration-200"
+        />
+        <!-- Outer rectangle -->
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <!-- Divider line -->
+        <path d="M9 3v18" />
+      </svg>
+      <span class="text-[11px] text-slate-400 font-mono hidden sm:inline group-hover:text-slate-200">Ctrl+B</span>
+    </button>
+
+    <!-- Chat Messages Scroll Container with bottom padding buffer to prevent clipping -->
+    <div id="chatMessages" onscroll="handleChatScroll()" class="flex-1 overflow-y-auto px-4 sm:px-8 pt-6 pb-14 space-y-6 scroll-smooth">
+      
+      <!-- Welcome Hero State (Centered when conversation is empty) -->
+      <div id="welcomeHero" class="max-w-3xl mx-auto my-auto pt-14 pb-8 text-center space-y-8">
+        
+        <!-- Glowing Orange Kimi Mascot with Balanced Slender Pill Eyes -->
+        <div class="flex justify-center" id="orbWrapper">
+          <div id="heroMascot" class="relative w-28 h-28 rounded-full flex items-center justify-center cursor-pointer select-none orange-kimi-orb">
+            <!-- 3D Specular Sheen Overlay -->
+            <div class="absolute inset-0 rounded-full bg-gradient-to-b from-white/20 to-transparent opacity-60 pointer-events-none"></div>
+            
+            <!-- Eyes Container (Exact reference size, vertical orientation & balanced spacing) -->
+            <div id="mascotEyesContainer" class="relative flex items-center gap-[15px] z-20 pointer-events-none">
+              <!-- Left Vertical Pill Eye -->
+              <div class="kimi-eye"></div>
+              <!-- Right Vertical Pill Eye -->
+              <div class="kimi-eye"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3" id="heroTextContainer">
+          <h1 id="heroTitle" class="text-4xl sm:text-5xl font-normal tracking-[-0.03em] text-white leading-tight">
+            What are we<br>building today?
+          </h1>
+          <p id="heroSub" class="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+            Your personal multi-model AI agent with real-time tool calling, live data lookups, and failover protection.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Floating Status Indicator (Kimi-style Thinking with Orange Mascot) -->
+    <div id="chatStatusIndicator" class="hidden max-w-3xl mx-auto w-full px-6 py-2 flex items-center gap-3 text-xs text-orange-200">
+      <!-- Mini Orange Kimi Mascot with Active Scanning Eyes -->
+      <div class="w-6 h-6 rounded-full orange-kimi-mini flex items-center justify-center shrink-0 shadow-md">
+        <div id="thinkingEyes" class="flex items-center gap-[3.5px]">
+          <div class="kimi-eye-mini"></div>
+          <div class="kimi-eye-mini"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 text-slate-300 font-medium text-[12px]">
+        <span id="chatStatusText">Buddy is Thinking</span>
+      </div>
+    </div>
+
+    <!-- Floating "Go to Bottom" Circular Button (Appears gracefully when scrolled up) -->
+    <button
+      id="scrollToBottomBtn"
+      onclick="scrollToBottom(true)"
+      class="opacity-0 pointer-events-none scale-90 absolute bottom-[108px] left-1/2 -translate-x-1/2 z-30 w-9 h-9 rounded-full bg-[#180703]/95 hover:bg-[#280c05] border border-orange-500/35 hover:border-orange-500/65 text-orange-400 hover:text-white backdrop-blur-2xl shadow-[0_10px_28px_rgba(0,0,0,0.9),0_0_16px_rgba(255,105,5,0.28)] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 group cursor-pointer"
+      title="Scroll to bottom"
+    >
+      <i data-lucide="arrow-down" class="w-4 h-4 text-orange-400 group-hover:text-white group-hover:translate-y-0.5 transition-transform font-bold"></i>
+    </button>
+
+    <!-- ==================== FLOATING CAPSULE COMPOSER DOCK ==================== -->
+    <div id="composerDock" class="p-4 sm:p-6 pb-6 shrink-0 z-20 relative">
+      <div class="max-w-3xl mx-auto relative">
+
+        <!-- Locked Auth Overlay over composer when not signed in -->
+        <div id="authLockBanner" class="absolute inset-0 bg-[#160602]/95 backdrop-blur-xl border border-orange-500/35 rounded-full px-5 py-2 flex items-center justify-between z-30 shadow-[0_10px_30px_rgba(0,0,0,0.85)]">
+          <div class="flex items-center gap-2.5 text-xs text-orange-200">
+            <div class="w-6 h-6 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            </div>
+            <span>Sign in required to chat and use Buddy's tools</span>
+          </div>
+          <button onclick="openAuthModal('signin')" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FF8811] to-[#FF4500] hover:scale-105 active:scale-95 text-xs font-semibold text-white shadow-[0_0_15px_rgba(255,95,0,0.5)] transition flex items-center gap-1.5">
+            <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Sign In
+          </button>
+        </div>
+
+        <form onsubmit="handleChatSubmit(event)" class="relative flex items-center bg-[#1a0a04]/90 backdrop-blur-2xl border border-orange-400/20 hover:border-orange-400/40 rounded-full px-5 py-1.5 focus-within:border-orange-500/60 focus-within:ring-2 focus-within:ring-orange-500/15 transition-all shadow-[0_12px_35px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,170,100,0.12)]">
+          
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="Ask Buddy anything..."
+            class="flex-1 bg-transparent px-2 py-2.5 text-sm text-white placeholder-white/35 resize-none focus:outline-none max-h-40 overflow-y-auto leading-relaxed"
+            onkeydown="handleKeyDown(event)"
+            oninput="autoResizeTextarea(this)"
+          ></textarea>
+          
+          <!-- Mic Button -->
+          <button
+            id="micBtn"
+            type="button"
+            onclick="toggleVoiceInput()"
+            class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-orange-400/30 text-slate-400 hover:text-orange-300 flex items-center justify-center transition-all shrink-0 ml-1 my-0.5 active:scale-90"
+            title="Voice Input"
+          >
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Glowing Capsule Send Button -->
+          <button
+            id="sendBtn"
+            type="submit"
+            class="w-9 h-9 rounded-full bg-gradient-to-br from-[#FF8811] to-[#FF4500] hover:scale-110 active:scale-90 text-white flex items-center justify-center shadow-[0_0_20px_rgba(255,95,0,0.55)] disabled:opacity-30 disabled:cursor-not-allowed transition-all shrink-0 ml-1.5 my-0.5"
+            title="Send"
+          >
+            <i data-lucide="arrow-up" class="w-4 h-4 font-bold"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Immediate Synchronous Auth State Restoration (Prevents Flash of Unauthenticated Content on refresh) -->
+  <script>
+    (function() {
+      try {
+        let cached = null;
+        const raw = localStorage.getItem("buddy_cached_user");
+        if (raw) {
+          cached = JSON.parse(raw);
+        } else {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) {
+              const item = JSON.parse(localStorage.getItem(k));
+              cached = item?.user || (item?.access_token ? item : null);
+              break;
+            }
+          }
+        }
+
+        if (cached && (cached.email || cached.id || cached.displayName)) {
+          const meta = cached.user_metadata || {};
+          const displayName = cached.displayName || 
+                              meta.full_name || 
+                              meta.name || 
+                              meta.given_name || 
+                              meta.user_name || 
+                              (cached.email ? cached.email.split("@")[0] : "User");
+          const email = cached.email || displayName;
+          const emailEl = document.getElementById("userEmailText");
+          const badgeEl = document.getElementById("userStatusBadge");
+          const avatarEl = document.getElementById("userAvatar");
+          const btnEl = document.getElementById("authActionBtn");
+          const lockEl = document.getElementById("authLockBanner");
+          const inputEl = document.getElementById("userInput");
+
+          if (emailEl) {
+            emailEl.textContent = displayName;
+            emailEl.title = `${displayName} (${email})`;
+          }
+          if (badgeEl) {
+            badgeEl.textContent = email;
+            badgeEl.title = email;
+            badgeEl.className = "text-[10.5px] text-slate-400 truncate block";
+          }
+          if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+          if (btnEl) {
+            btnEl.textContent = "Sign Out";
+            btnEl.className = "px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition active:scale-95 shrink-0";
+          }
+          if (lockEl) lockEl.classList.add("hidden");
+          if (inputEl) {
+            inputEl.disabled = false;
+            inputEl.placeholder = "Ask Buddy anything...";
+          }
+
+          // Synchronously restore cached notes count badge before first paint
+          if (cached.id) {
+            const cachedNotesRaw = localStorage.getItem(`buddy_cached_notes_${cached.id}`);
+            if (cachedNotesRaw) {
+              const cachedNotes = JSON.parse(cachedNotesRaw);
+              const badgeCountEl = document.getElementById("notesCountBadge");
+              if (badgeCountEl && cachedNotes && typeof cachedNotes === "object") {
+                badgeCountEl.textContent = Object.keys(cachedNotes).length;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- ==================== AUTH MODAL (SIGN IN & SIGN UP) ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 opacity-0 pointer-events-none transition-none">
+    <div id="authModalCard" class="relative w-full max-w-sm bg-[#180703] border border-orange-500/35 rounded-3xl p-6 shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_40px_rgba(255,100,0,0.2)] space-y-5">
+      
+      <!-- Close button -->
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Mascot and Brand Header -->
+      <div id="authHeaderContent" class="text-center space-y-2">
+        <div id="authModalMascot" class="w-10 h-10 rounded-full orange-kimi-mini mx-auto flex items-center justify-center shadow-lg relative cursor-pointer select-none">
+          <div class="flex items-center gap-[4.5px] z-10">
+            <div class="kimi-eye-mini"></div>
+            <div class="kimi-eye-mini"></div>
+          </div>
+        </div>
+        <h2 id="authModalTitle" class="text-xl font-bold text-white tracking-tight">Welcome to Buddy AI</h2>
+        <p id="authModalSub" class="text-xs text-slate-400">Sign in to start chatting and saving notes</p>
+      </div>
+
+      <!-- Success Screen Overlay (Clean mascot display matching website aesthetic) -->
+      <div id="authSuccessOverlay" class="hidden py-6 text-center space-y-4">
+        <!-- Exact Sidebar Buddy AI Symbol -->
+        <div class="flex justify-center items-center">
+          <div id="authSuccessMascot" class="w-8 h-8 rounded-full orange-kimi-mini flex items-center justify-center shrink-0 shadow-md relative select-none">
+            <div class="flex items-center gap-[4.5px] z-10">
+              <div class="kimi-eye-mini"></div>
+              <div class="kimi-eye-mini"></div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <h3 id="authSuccessTitle" class="text-lg font-bold text-white tracking-tight">Authentication Successful!</h3>
+          <p id="authSuccessSub" class="text-xs text-orange-300/80">Welcome aboard! Loading your workspace...</p>
+        </div>
+
+        <!-- Horizontal Glowing Loading Line -->
+        <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden border border-white/5 mt-2">
+          <div class="h-full bg-gradient-to-r from-[#FF8811] via-[#FF4500] to-emerald-400 rounded-full shadow-[0_0_12px_rgba(255,110,5,0.75)] animate-load-line"></div>
+        </div>
+      </div>
+
+      <!-- Segmented Tab: Sign In vs Sign Up (iOS Smooth Sliding Pill) -->
+      <div id="authTabsContainer" class="relative p-1 rounded-full bg-black/60 border border-white/10 flex text-xs shadow-inner">
+        <!-- Smooth Sliding Active Pill Indicator -->
+        <div id="authTabIndicator" class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-gradient-to-r from-[#C44708] to-[#8A2504] shadow-md border border-orange-400/30 z-0 pointer-events-none"></div>
+
+        <button id="authTabSignIn" type="button" onclick="switchAuthTab('signin')" class="relative z-10 flex-1 py-1.5 rounded-full font-medium transition-colors text-white">
+          Sign In
+        </button>
+        <button id="authTabSignUp" type="button" onclick="switchAuthTab('signup')" class="relative z-10 flex-1 py-1.5 rounded-full font-medium transition-colors text-slate-400 hover:text-white">
+          Sign Up
+        </button>
+      </div>
+
+      <!-- Form & Providers Group (Hidden on success) -->
+      <div id="authFormGroup" class="space-y-4">
+        <!-- Error / Success Alert -->
+        <div id="authAlert" class="hidden text-xs p-2.5 rounded-xl border"></div>
+
+        <!-- Auth Form -->
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">Email</label>
+            <div class="auth-input-container" onclick="document.getElementById('authEmail').focus()">
+              <input
+                id="authEmail"
+                type="email"
+                required
+                placeholder="you@example.com"
+                autocomplete="email"
+                style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif !important; font-size: 14px !important; line-height: 32px !important; height: 32px !important;"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">Password</label>
+            <div class="auth-input-container" onclick="document.getElementById('authPassword').focus()">
+              <input
+                id="authPassword"
+                type="password"
+                required
+                minlength="6"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif !important; font-size: 14px !important; line-height: 32px !important; height: 32px !important;"
+              />
+            </div>
+          </div>
+
+          <button
+            id="authSubmitBtn"
+            type="submit"
+            class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#FF8811] to-[#FF4500] hover:scale-[1.02] active:scale-95 text-white font-semibold text-xs tracking-wide shadow-[0_0_20px_rgba(255,95,0,0.45)] transition flex items-center justify-center gap-2"
+          >
+            <span id="authSubmitText">Sign In to Buddy</span>
+          </button>
+        </form>
+
+        <!-- Optional Google Sign-In button (ready for Supabase OAuth) -->
+        <div class="relative flex items-center justify-center my-3">
+          <div class="border-t border-white/10 w-full"></div>
+          <span class="bg-[#180703] px-2 text-[10px] text-slate-500 uppercase tracking-wider">or</span>
+          <div class="border-t border-white/10 w-full"></div>
+        </div>
+
+        <button
+          type="button"
+          onclick="signInWithGoogle()"
+          class="w-full py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 hover:text-white font-medium text-xs transition flex items-center justify-center gap-2 active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirmModal" onclick="resolveConfirmModal(false)" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-md p-4 opacity-0 pointer-events-none">
+    <div id="confirmModalCard" onclick="event.stopPropagation()" class="relative w-full max-w-xs bg-[#160602]/95 border border-orange-500/35 rounded-3xl p-6 shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_50px_rgba(255,100,0,0.2),inset_0_1px_0_rgba(255,170,100,0.18)] space-y-5 text-center">
+      
+      <!-- Trash / Warning Badge -->
+      <div class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.22)]">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+
+      <!-- Title & Message -->
+      <div class="space-y-1.5">
+        <h3 id="confirmModalTitle" class="text-base font-bold text-white tracking-tight">Delete Note?</h3>
+        <p id="confirmModalMessage" class="text-xs text-slate-300 leading-relaxed break-words"></p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2.5 pt-1">
+        <button
+          id="confirmCancelBtn"
+          type="button"
+          onclick="resolveConfirmModal(false)"
+          class="flex-1 py-2.5 px-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 hover:text-white text-xs font-medium transition active:scale-95"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirmProceedBtn"
+          type="button"
+          onclick="resolveConfirmModal(true)"
+          class="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-rose-600 to-orange-600 hover:brightness-110 text-white text-xs font-semibold shadow-[0_0_18px_rgba(244,63,94,0.4)] transition active:scale-95"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPTS & GSAP ANIMATIONS ==================== -->
+  <script>
+    // Supabase Client Initialization
+    const SUPABASE_URL = "https://yibfhnfrobapvgjivcxd.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Dv3diFktUyy5fIzq8gHrrQ_1PeDRL-2";
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let currentUser = null;
+    let authMode = "signin"; // 'signin' | 'signup'
+
+    let sessions = [];
+    let currentSessionId = null;
+    let conversationHistory = [];
+    let isProcessing = false;
+    let savedNotes = {};
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      lucide.createIcons();
+      initGSAPAnimations();
+      updateSidebarToggleIcon();
+      window.addEventListener("resize", updateSidebarToggleIcon);
+      await initAuth();
+
+      // Automatic live reload listener for seamless development updates
+      let initialMtime = null;
+      setInterval(async () => {
+        try {
+          const res = await fetch("/api/version");
+          if (res.ok) {
+            const data = await res.json();
+            if (initialMtime === null) {
+              initialMtime = data.version;
+            } else if (data.version && data.version !== initialMtime) {
+              window.location.reload();
+            }
+          }
+        } catch (e) {}
+      }, 2000);
+    });
+
+    // ==========================================
+    // 🔐 AUTHENTICATION CONTROLLER (Supabase)
+    // ==========================================
+    let oauthSuccessHandled = false;
+
+    // Ensure modals or lingering splash are cleanly dismissed when user switches between windows
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        if (sessionStorage.getItem("buddy_oauth_shown") || localStorage.getItem("buddy_cached_user")) {
+          const splash = document.getElementById("oauthSplashCover");
+          if (splash && splash.style.display !== "none") {
+            splash.style.display = "none";
+          }
+          const modal = document.getElementById("authModal");
+          const successOverlay = document.getElementById("authSuccessOverlay");
+          if (modal && !modal.classList.contains("hidden") && successOverlay && !successOverlay.classList.contains("hidden")) {
+            closeAuthModal();
+          }
+        }
+      }
+    });
+
+    async function initAuth() {
+      if (!supabaseClient) {
+        console.warn("Supabase library not loaded.");
+        return;
+      }
+
+      // Check if returning from Google OAuth redirect (URL contains tokens or query)
+      const hasOAuthHash = window.location.hash.includes("access_token") || 
+                           window.location.search.includes("code=");
+      const isPending = localStorage.getItem("buddy_oauth_pending") === "true";
+      const isOAuthRedirect = hasOAuthHash || isPending;
+
+      // Clean the URL hash immediately so window switches or re-focusing don't re-trigger oauth logic
+      if (hasOAuthHash) {
+        history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      }
+      if (isOAuthRedirect) {
+        localStorage.setItem("buddy_start_fresh_chat", "true");
+      }
+
+      // Listen to auth state changes (login, logout, token refresh)
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_IN" && session) {
+          if (isOAuthRedirect && !oauthSuccessHandled && !sessionStorage.getItem("buddy_oauth_shown")) {
+            oauthSuccessHandled = true;
+            sessionStorage.setItem("buddy_oauth_shown", "true");
+            localStorage.removeItem("buddy_oauth_pending");
+            showOAuthSuccessModal(session.user);
+          }
+        }
+        handleSessionChange(session);
+      });
+
+      // Check existing session
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session && isOAuthRedirect && !oauthSuccessHandled && !sessionStorage.getItem("buddy_oauth_shown")) {
+        oauthSuccessHandled = true;
+        sessionStorage.setItem("buddy_oauth_shown", "true");
+        localStorage.removeItem("buddy_oauth_pending");
+        showOAuthSuccessModal(session.user);
+      }
+      handleSessionChange(session);
+    }
+
+    function showOAuthSuccessModal(user) {
+      const splash = document.getElementById("oauthSplashCover");
+      const modal = document.getElementById("authModal");
+      const card = document.getElementById("authModalCard");
+      const header = document.getElementById("authHeaderContent");
+      const tabs = document.getElementById("authTabsContainer");
+      const formGroup = document.getElementById("authFormGroup");
+      const successOverlay = document.getElementById("authSuccessOverlay");
+      const successTitle = document.getElementById("authSuccessTitle");
+      const successSub = document.getElementById("authSuccessSub");
+      const iconWrapper = document.getElementById("authSuccessIconWrapper");
+      const checkSvg = document.getElementById("authSuccessCheck");
+
+      const name = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "there";
+
+      // If returning from Google redirect, smooth seamless fade-out into workspace
+      if (splash && splash.style.display !== "none") {
+        const splashMascot = document.getElementById("splashMascot");
+        if (splashMascot) {
+          gsap.to(splashMascot, {
+            y: -3,
+            duration: 1.2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+          });
+        }
+
+        // Smoothly reveal workspace right after the loading line reaches 100% (hold briefly for polish)
+        setTimeout(() => {
+          gsap.to(splash, {
+            opacity: 0,
+            duration: 0.45,
+            ease: "power2.out",
+            onComplete: () => {
+              splash.style.display = "none";
+            }
+          });
+        }, 3400);
+
+        if (window.location.hash.includes("access_token")) {
+          history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        }
+        return;
+      }
+
+      if (!modal || !card) return;
+
+      // Ensure form elements are hidden immediately so ONLY success screen is seen
+      header.classList.add("hidden");
+      tabs.classList.add("hidden");
+      formGroup.classList.add("hidden");
+
+      successTitle.textContent = "Signed In with Google!";
+      successSub.textContent = `Welcome back, ${name}! Setting up workspace...`;
+
+      // Show modal container
+      modal.classList.remove("hidden");
+      modal.style.pointerEvents = "auto";
+      gsap.to(modal, { opacity: 1, duration: 0.25 });
+      gsap.fromTo(card, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" });
+
+      // Reveal success overlay
+      successOverlay.classList.remove("hidden");
+      gsap.fromTo(successOverlay,
+        { opacity: 0, scale: 0.95 },
+        { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }
+      );
+
+      // Pop emerald glow checkmark
+      gsap.fromTo(iconWrapper,
+        { scale: 0.3, rotation: -20, opacity: 0 },
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.5, ease: "back.out(2)" }
+      );
+
+      // Draw checkmark SVG stroke
+      if (checkSvg) {
+        gsap.fromTo(checkSvg,
+          { strokeDasharray: 50, strokeDashoffset: 50 },
+          { strokeDashoffset: 0, duration: 0.45, ease: "power2.out", delay: 0.2 }
+        );
+      }
+
+      // Celebratory pause then close into workspace
+      setTimeout(() => {
+        closeAuthModal();
+        if (window.location.hash.includes("access_token")) {
+          history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        }
+        setTimeout(() => {
+          successOverlay.classList.add("hidden");
+          header.classList.remove("hidden");
+          tabs.classList.remove("hidden");
+          formGroup.classList.remove("hidden");
+          gsap.set([header, tabs, formGroup], { opacity: 1, y: 0 });
+        }, 300);
+      }, 3400);
+    }
+
+    function handleAuthAction() {
+      if (currentUser || localStorage.getItem("buddy_cached_user")) {
+        signOutUser();
+      } else {
+        openAuthModal('signin');
+      }
+    }
+
+    function handleSessionChange(session) {
+      if (session && session.user) {
+        currentUser = session.user;
+        const meta = session.user.user_metadata || {};
+        const displayName = meta.full_name || 
+                            meta.name || 
+                            meta.given_name || 
+                            meta.user_name || 
+                            (session.user.email ? session.user.email.split("@")[0] : "User");
+        try {
+          localStorage.setItem("buddy_cached_user", JSON.stringify({
+            email: session.user.email,
+            id: session.user.id,
+            displayName: displayName,
+            user_metadata: session.user.user_metadata
+          }));
+          if (localStorage.getItem("buddy_start_fresh_chat") === "true") {
+            localStorage.setItem(getUserStorageKey("buddy_current_session_id"), "NEW");
+            localStorage.removeItem("buddy_start_fresh_chat");
+          }
+        } catch (e) {}
+        updateUIForAuthenticatedUser(session.user);
+        loadNotes();
+        loadChatFromStorage();
+      } else {
+        currentUser = null;
+        try {
+          localStorage.removeItem("buddy_cached_user");
+        } catch (e) {}
+        updateUIForGuest();
+      }
+      lucide.createIcons();
+    }
+
+    function updateUIForAuthenticatedUser(user) {
+      // Hide lock banner on composer
+      const lockBanner = document.getElementById("authLockBanner");
+      if (lockBanner) lockBanner.classList.add("hidden");
+
+      // Enable composer textarea and send button
+      const input = document.getElementById("userInput");
+      if (input) {
+        input.disabled = false;
+        input.placeholder = "Ask Buddy anything...";
+      }
+
+      // Extract User Name
+      const meta = user.user_metadata || {};
+      const displayName = meta.full_name || 
+                          meta.name || 
+                          meta.given_name || 
+                          meta.user_name || 
+                          (user.email ? user.email.split("@")[0] : "User");
+      const email = user.email || displayName;
+
+      // Update sidebar user footer with User Name on top and Email underneath
+      const nameEl = document.getElementById("userEmailText");
+      const subEl = document.getElementById("userStatusBadge");
+
+      if (nameEl) {
+        nameEl.textContent = displayName;
+        nameEl.title = `${displayName} (${email})`;
+      }
+      if (subEl) {
+        subEl.textContent = email;
+        subEl.title = email;
+        subEl.className = "text-[10.5px] text-slate-400 truncate block";
+      }
+      document.getElementById("userAvatar").textContent = displayName.charAt(0).toUpperCase();
+
+      const authBtn = document.getElementById("authActionBtn");
+      authBtn.textContent = "Sign Out";
+      authBtn.onclick = signOutUser;
+      authBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition active:scale-95 shrink-0";
+    }
+
+    function updateUIForGuest() {
+      // Show lock banner on composer
+      const lockBanner = document.getElementById("authLockBanner");
+      if (lockBanner) lockBanner.classList.remove("hidden");
+
+      // Disable composer textarea
+      const input = document.getElementById("userInput");
+      if (input) {
+        input.disabled = true;
+        input.placeholder = "Please sign in to chat with Buddy...";
+      }
+
+      // Update sidebar footer
+      const nameEl = document.getElementById("userEmailText");
+      const subEl = document.getElementById("userStatusBadge");
+
+      if (nameEl) nameEl.textContent = "Not signed in";
+      if (subEl) {
+        subEl.textContent = "Guest";
+        subEl.className = "text-[10px] text-orange-400/80 truncate block";
+      }
+      document.getElementById("userAvatar").textContent = "?";
+
+      const authBtn = document.getElementById("authActionBtn");
+      authBtn.textContent = "Sign In";
+      authBtn.onclick = () => openAuthModal('signin');
+      authBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-medium bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/30 transition active:scale-95 shrink-0";
+
+      // Clear notes list when logged out
+      savedNotes = {};
+      renderNotes();
+
+      // Clear chat sessions and conversation stage immediately
+      sessions = [];
+      currentSessionId = null;
+      editingSessionId = null;
+      conversationHistory = [];
+      renderSidebarHistory();
+
+      // Reset main chat viewport back to welcome hero
+      const container = document.getElementById("chatMessages");
+      const hero = document.getElementById("welcomeHero");
+      if (container && hero) {
+        Array.from(container.children).forEach(child => {
+          if (child !== hero) child.remove();
+        });
+        hero.style.display = "block";
+      }
+      const scrollBtn = document.getElementById("scrollToBottomBtn");
+      if (scrollBtn) {
+        scrollBtn.classList.remove("opacity-100", "pointer-events-auto", "scale-100");
+        scrollBtn.classList.add("opacity-0", "pointer-events-none", "scale-90");
+      }
+    }
+
+    function openAuthModal(mode = "signin") {
+      authMode = mode;
+      hideAuthAlert();
+      const modal = document.getElementById("authModal");
+      const card = document.getElementById("authModalCard");
+
+      // Show container & enable clicks
+      modal.classList.remove("hidden");
+      modal.style.pointerEvents = "auto";
+
+      switchAuthTab(mode);
+      setTimeout(() => document.getElementById("authEmail").focus(), 150);
+      lucide.createIcons();
+
+      // Fluid iOS-style entrance animation for modal backdrop & card
+      gsap.killTweensOf([modal, card]);
+      gsap.fromTo(modal,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, ease: "power2.out" }
+      );
+
+      gsap.fromTo(card,
+        { opacity: 0, scale: 0.92, y: 18 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "power3.out" }
+      );
+
+      // Subtle Floating / Breathing Sine Wave for the mascot while modal is open
+      const mascot = document.getElementById("authModalMascot");
+      if (mascot) {
+        gsap.killTweensOf(mascot);
+        gsap.set(mascot, { y: 0, scale: 1 });
+        gsap.to(mascot, {
+          y: -4,
+          duration: 1.6,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+      }
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("authModal");
+      const card = document.getElementById("authModalCard");
+      const mascot = document.getElementById("authModalMascot");
+
+      if (mascot) {
+        gsap.killTweensOf(mascot);
+        gsap.set(mascot, { y: 0, scale: 1 });
+      }
+
+      modal.style.pointerEvents = "none";
+
+      // Smooth exit animation
+      gsap.to(card, {
+        opacity: 0,
+        scale: 0.94,
+        y: 12,
+        duration: 0.25,
+        ease: "power2.in"
+      });
+
+      gsap.to(modal, {
+        opacity: 0,
+        duration: 0.25,
+        ease: "power2.in",
+        onComplete: () => {
+          modal.classList.add("hidden");
+        }
+      });
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      hideAuthAlert();
+      const indicator = document.getElementById("authTabIndicator");
+      const tabIn = document.getElementById("authTabSignIn");
+      const tabUp = document.getElementById("authTabSignUp");
+      const title = document.getElementById("authModalTitle");
+      const sub = document.getElementById("authModalSub");
+      const submitText = document.getElementById("authSubmitText");
+
+      if (mode === "signin") {
+        // Slide indicator back to left with GSAP
+        if (indicator) {
+          gsap.to(indicator, { x: 0, duration: 0.32, ease: "power2.out" });
+        }
+        tabIn.classList.add("text-white");
+        tabIn.classList.remove("text-slate-400");
+        tabUp.classList.add("text-slate-400");
+        tabUp.classList.remove("text-white");
+
+        // Instant text change without animation
+        title.textContent = "Welcome Back";
+        sub.textContent = "Sign in to access your chats and private notes";
+        submitText.textContent = "Sign In to Buddy";
+      } else {
+        // Slide indicator right to Sign Up tab
+        if (indicator && tabIn) {
+          const offset = tabIn.offsetWidth;
+          gsap.to(indicator, { x: offset, duration: 0.32, ease: "power2.out" });
+        }
+        tabUp.classList.add("text-white");
+        tabUp.classList.remove("text-slate-400");
+        tabIn.classList.add("text-slate-400");
+        tabIn.classList.remove("text-white");
+
+        // Instant text change without animation
+        title.textContent = "Create Account";
+        sub.textContent = "Sign up for free to unlock AI agent features";
+        submitText.textContent = "Create Free Account";
+      }
+    }
+
+    function showAuthAlert(msg, isSuccess = false) {
+      const el = document.getElementById("authAlert");
+      el.textContent = msg;
+      el.className = isSuccess
+        ? "text-xs p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 block"
+        : "text-xs p-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 block";
+    }
+
+    function hideAuthAlert() {
+      const el = document.getElementById("authAlert");
+      if (el) el.className = "hidden text-xs p-2.5 rounded-xl border";
+    }
+
+    function triggerAuthSuccessAnimation(titleText, subText, onCompleteCallback) {
+      const header = document.getElementById("authHeaderContent");
+      const tabs = document.getElementById("authTabsContainer");
+      const formGroup = document.getElementById("authFormGroup");
+      const successOverlay = document.getElementById("authSuccessOverlay");
+      const successTitle = document.getElementById("authSuccessTitle");
+      const successSub = document.getElementById("authSuccessSub");
+      const successMascot = document.getElementById("authSuccessMascot");
+
+      if (titleText) successTitle.textContent = titleText;
+      if (subText) successSub.textContent = subText;
+
+      // 1. Smoothly fade out form controls
+      gsap.to([header, tabs, formGroup], {
+        opacity: 0,
+        y: -10,
+        duration: 0.25,
+        ease: "power2.in",
+        onComplete: () => {
+          header.classList.add("hidden");
+          tabs.classList.add("hidden");
+          formGroup.classList.add("hidden");
+
+          // 2. Reveal success overlay
+          successOverlay.classList.remove("hidden");
+          gsap.fromTo(successOverlay,
+            { opacity: 0, scale: 0.95 },
+            { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }
+          );
+
+          // 3. Gentle float on success mascot
+          if (successMascot) {
+            gsap.fromTo(successMascot,
+              { scale: 0.8, opacity: 0 },
+              { scale: 1, opacity: 1, duration: 0.4, ease: "power2.out" }
+            );
+          }
+
+          // 4. Celebratory pause then smooth transition to workspace
+          setTimeout(() => {
+            closeAuthModal();
+            // Clean up access token from URL hash without reloading
+            if (window.location.hash.includes("access_token")) {
+              history.replaceState(null, document.title, window.location.pathname + window.location.search);
+            }
+            // Reset overlay for next time
+            setTimeout(() => {
+              successOverlay.classList.add("hidden");
+              header.classList.remove("hidden");
+              tabs.classList.remove("hidden");
+              formGroup.classList.remove("hidden");
+              gsap.set([header, tabs, formGroup], { opacity: 1, y: 0 });
+              if (onCompleteCallback) onCompleteCallback();
+            }, 300);
+          }, 3400);
+        }
+      });
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      if (!email || !password) {
+        showAuthAlert("Please fill in both email and password.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add("opacity-60");
+      hideAuthAlert();
+
+      try {
+        localStorage.setItem("buddy_start_fresh_chat", "true");
+        if (authMode === "signup") {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password
+          });
+          if (error) throw error;
+          if (data.session) {
+            triggerAuthSuccessAnimation("Account Created!", "Welcome to Buddy AI! Setting up your workspace...");
+          } else {
+            triggerAuthSuccessAnimation("Check Your Inbox!", "Confirmation link sent to " + email);
+          }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+          if (error) throw error;
+          
+          const uid = data?.user?.id;
+          const isKnown = uid && localStorage.getItem(`buddy_known_user_${uid}`);
+          if (uid) localStorage.setItem(`buddy_known_user_${uid}`, "true");
+
+          if (isKnown) {
+            triggerAuthSuccessAnimation("Signed in successfully!", "Welcome back! Opening your workspace...");
+          } else {
+            triggerAuthSuccessAnimation("Welcome to Buddy AI!", "Signed in successfully! Setting up your workspace...");
+          }
+        }
+      } catch (err) {
+        localStorage.removeItem("buddy_start_fresh_chat");
+        showAuthAlert(err.message || "Authentication error occurred.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-60");
+      }
+    }
+
+    async function signInWithGoogle() {
+      try {
+        localStorage.setItem("buddy_oauth_pending", "true");
+        localStorage.setItem("buddy_start_fresh_chat", "true");
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: window.location.origin
+          }
+        });
+        if (error) {
+          localStorage.removeItem("buddy_oauth_pending");
+          localStorage.removeItem("buddy_start_fresh_chat");
+          showAuthAlert(error.message || "Google sign-in error.");
+        }
+      } catch (err) {
+        localStorage.removeItem("buddy_oauth_pending");
+        localStorage.removeItem("buddy_start_fresh_chat");
+        showAuthAlert(err.message || "Google sign-in error.");
+      }
+    }
+
+    async function signOutUser() {
+      const user = currentUser;
+      const name = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split("@")[0] || "";
+      try {
+        if (user?.id) {
+          localStorage.setItem(`buddy_current_session_id_${user.id}`, "NEW");
+        }
+        localStorage.removeItem("buddy_cached_user");
+        sessionStorage.removeItem("buddy_oauth_shown");
+        oauthSuccessHandled = false;
+      } catch (e) {}
+
+      const splash = document.getElementById("signOutSplashCover");
+      const card = document.getElementById("signOutSplashCard");
+      const title = document.getElementById("signOutSplashTitle");
+      const sub = document.getElementById("signOutSplashSub");
+      const mascot = document.getElementById("signOutSplashMascot");
+      const line = document.getElementById("signOutLoadingLine");
+
+      if (title) title.textContent = "Signed out successfully!";
+      if (sub) {
+        sub.textContent = name
+          ? `Securing your session... See you soon, ${name}!`
+          : "Securing your session... See you soon!";
+      }
+
+      if (splash) {
+        splash.style.display = "flex";
+
+        // Reset and trigger smooth loading line animation
+        if (line) {
+          line.classList.remove("animate-load-line");
+          void line.offsetWidth; // Force CSS reflow
+          line.classList.add("animate-load-line");
+        }
+
+        // Mascot gentle floating loop
+        if (mascot) {
+          gsap.to(mascot, {
+            y: -3,
+            duration: 1.2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+          });
+        }
+
+        // Smooth fluid entrance for splash backdrop & glass card
+        gsap.fromTo(splash, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" });
+        if (card) {
+          gsap.fromTo(card, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" });
+        }
+
+        // Perform Supabase sign out in background while animation plays
+        try {
+          if (supabaseClient) {
+            await supabaseClient.auth.signOut();
+          }
+        } catch (e) {
+          console.error("Sign out error", e);
+        }
+
+        // Smoothly fade out into guest mode after progress line completes (~3.4s)
+        setTimeout(() => {
+          gsap.to(splash, {
+            opacity: 0,
+            duration: 0.45,
+            ease: "power2.out",
+            onComplete: () => {
+              splash.style.display = "none";
+              currentUser = null;
+              updateUIForGuest();
+            }
+          });
+        }, 3400);
+      } else {
+        if (supabaseClient) {
+          await supabaseClient.auth.signOut();
+        }
+        currentUser = null;
+        updateUIForGuest();
+      }
+    }
+
+    async function getAuthHeaders() {
+      if (!supabaseClient) return {};
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session || !session.access_token) return {};
+      return {
+        "Authorization": `Bearer ${session.access_token}`,
+      };
+    }
+
+    // ==========================================
+    // 🎭 GSAP ENTRANCE & INTERACTIVE ANIMATIONS
+    // ==========================================
+    function initGSAPAnimations() {
+      // 1. Entrance timeline for Welcome Hero
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+      tl.from("#heroMascot", {
+        scale: 0.35,
+        y: -40,
+        opacity: 0,
+        duration: 1.2,
+        ease: "elastic.out(1, 0.75)"
+      })
+      .from("#heroTitle", {
+        y: 28,
+        opacity: 0,
+        duration: 0.8
+      }, "-=0.7")
+      .from("#heroSub", {
+        y: 20,
+        opacity: 0,
+        duration: 0.7
+      }, "-=0.5")
+      .from("#composerDock", {
+        y: 35,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power3.out"
+      }, "-=0.5");
+
+      // 2. Continuous Organic Idle Levitation
+      gsap.to("#heroMascot", {
+        y: -8,
+        duration: 2.8,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      // 3. Eyes Animation: Look Left -> Look Right -> Center -> Double Blink Loop
+      initMascotEyeTimeline();
+    }
+
+    function initMascotEyeTimeline() {
+      const eyesContainer = document.getElementById("mascotEyesContainer");
+      const eyes = document.querySelectorAll(".kimi-eye");
+      if (!eyesContainer || eyes.length === 0) return;
+
+      // Ensure clean initial state
+      gsap.set(eyesContainer, { x: 0, y: 0 });
+      gsap.set(eyes, { scaleY: 1, transformOrigin: "center center" });
+
+      const eyeTL = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+      eyeTL
+        // 1. Look to left
+        .to(eyesContainer, { x: -12, duration: 0.45, ease: "power2.inOut" })
+        .to({}, { duration: 0.7 }) // hold glance left
+        // 2. Look smoothly across to right
+        .to(eyesContainer, { x: 12, duration: 0.7, ease: "power2.inOut" })
+        .to({}, { duration: 0.7 }) // hold glance right
+        // 3. Return to center
+        .to(eyesContainer, { x: 0, duration: 0.4, ease: "power2.out" })
+        .to({}, { duration: 0.35 })
+        // 4. Double blink (explicit down and up so it never gets stuck)
+        .to(eyes, { scaleY: 0.05, duration: 0.08, ease: "power1.in" })
+        .to(eyes, { scaleY: 1, duration: 0.1, ease: "power1.out" })
+        .to({}, { duration: 0.15 })
+        .to(eyes, { scaleY: 0.05, duration: 0.07, ease: "power1.in" })
+        .to(eyes, { scaleY: 1, duration: 0.1, ease: "power1.out" });
+
+      // Subtle 3D perspective tilt on hero mascot when moving cursor
+      window.addEventListener("mousemove", (e) => {
+        const mascot = document.getElementById("heroMascot");
+        if (!mascot || document.getElementById("welcomeHero").style.display === "none") return;
+        const rect = mascot.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const deltaX = (e.clientX - centerX) / window.innerWidth;
+        const deltaY = (e.clientY - centerY) / window.innerHeight;
+        gsap.to(mascot, {
+          rotationY: deltaX * 16,
+          rotationX: -deltaY * 16,
+          duration: 0.5,
+          ease: "power2.out"
+        });
+      });
+
+      // Click micro-interaction on Auth Modal mascot (squish & bounce with back.out)
+      const authMascot = document.getElementById("authModalMascot");
+      if (authMascot) {
+        authMascot.addEventListener("click", () => {
+          gsap.timeline()
+            .to(authMascot, { scaleX: 1.25, scaleY: 0.75, duration: 0.1, ease: "power2.in" })
+            .to(authMascot, { scaleX: 0.88, scaleY: 1.18, duration: 0.22, ease: "back.out(3)" })
+            .to(authMascot, { scaleX: 1, scaleY: 1, duration: 0.2, ease: "power2.out" });
+        });
+      }
+
+      // Occasional synchronized cute blink for mini mascots (sidebar, login modal, & responses)
+      setInterval(() => {
+        const miniEyes = document.querySelectorAll(".agent-mini-orb .kimi-eye-mini, aside .kimi-eye-mini, #authModal .kimi-eye-mini");
+        if (miniEyes.length > 0) {
+          gsap.timeline()
+            .to(miniEyes, { scaleY: 0.1, duration: 0.08, transformOrigin: "center center", ease: "power1.in" })
+            .to(miniEyes, { scaleY: 1, duration: 0.1, transformOrigin: "center center", ease: "power1.out" });
+        }
+      }, 4000);
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("sendBtn").click();
+      }
+    }
+
+    // ==========================================
+    // 🎙️ VOICE INPUT (Web Speech API)
+    // ==========================================
+    let isListening = false;
+    let recognition = null;
+
+    function toggleVoiceInput() {
+      const micBtn = document.getElementById("micBtn");
+
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert("Voice input is not supported in this browser. Try Chrome or Edge.");
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.remove("bg-white/5", "text-slate-400", "border-white/10");
+        micBtn.classList.add("bg-red-500/20", "text-red-400", "border-red-500/40");
+        gsap.to(micBtn, { scale: 1.15, duration: 0.3, ease: "back.out(2)" });
+        // Pulsing glow while listening
+        gsap.to(micBtn, { boxShadow: "0 0 18px rgba(255,60,60,0.5)", duration: 0.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
+      };
+
+      recognition.onresult = (event) => {
+        const input = document.getElementById("userInput");
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        input.value = transcript;
+        autoResizeTextarea(input);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        gsap.killTweensOf(micBtn);
+        micBtn.classList.add("bg-white/5", "text-slate-400", "border-white/10");
+        micBtn.classList.remove("bg-red-500/20", "text-red-400", "border-red-500/40");
+        gsap.to(micBtn, { scale: 1, boxShadow: "none", duration: 0.25, ease: "power2.out" });
+        recognition = null;
+      };
+
+      recognition.onerror = (event) => {
+        console.error("Speech recognition error:", event.error);
+        recognition.stop();
+      };
+
+      recognition.start();
+    }
+
+    // ==========================================
+    // 📱 IPHONE-STYLE SIDEBAR CONTROLLER
+    // ==========================================
+    function updateSidebarToggleIcon() {
+      const sidebar = document.getElementById("sidebar");
+      const leftPanel = document.getElementById("sidebarIconLeftPanel");
+      if (!sidebar || !leftPanel) return;
+
+      const isClosed = (window.innerWidth < 768)
+        ? sidebar.classList.contains("-translate-x-full")
+        : sidebar.classList.contains("collapsed");
+
+      if (isClosed) {
+        // Hollow: left section is un-filled
+        leftPanel.setAttribute("fill", "transparent");
+        leftPanel.style.opacity = "0";
+      } else {
+        // Filled: left section is filled with color
+        leftPanel.setAttribute("fill", "currentColor");
+        leftPanel.style.opacity = "1";
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      if (!sidebar) return;
+
+      if (window.innerWidth < 768) {
+        // Mobile mode: slide toggle
+        const isHidden = sidebar.classList.contains("-translate-x-full");
+        if (isHidden) {
+          sidebar.classList.remove("-translate-x-full");
+          sidebar.classList.add("translate-x-0");
+          if (backdrop) backdrop.classList.remove("hidden");
+        } else {
+          sidebar.classList.add("-translate-x-full");
+          sidebar.classList.remove("translate-x-0");
+          if (backdrop) backdrop.classList.add("hidden");
+        }
+      } else {
+        // Desktop mode: collapse via class
+        sidebar.classList.toggle("collapsed");
+      }
+      updateSidebarToggleIcon();
+      lucide.createIcons();
+    }
+
+    // Shortcut Key: Ctrl + B or Cmd + B to toggle sidebar
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    });
+
+    // ==========================================
+    // 📑 TABS & NOTES CONTROLLER (Smooth Slide)
+    // ==========================================
+    let activeTab = 'chats';
+
+    function switchTab(tab) {
+      if (tab === activeTab) return;
+      activeTab = tab;
+
+      const slider = document.getElementById("tabSlider");
+      const indicator = document.getElementById("tabIndicator");
+      const tabBtnChats = document.getElementById("tabBtnChats");
+      const tabBtnNotes = document.getElementById("tabBtnNotes");
+
+      if (tab === 'chats') {
+        // Slide tab content
+        gsap.to(slider, { x: "0%", duration: 0.38, ease: "power2.out" });
+        // Slide pill indicator
+        gsap.to(indicator, { x: 0, duration: 0.32, ease: "power2.out" });
+        // Text colors
+        tabBtnChats.classList.add("text-white");
+        tabBtnChats.classList.remove("text-slate-400");
+        tabBtnNotes.classList.add("text-slate-400");
+        tabBtnNotes.classList.remove("text-white");
+      } else {
+        // Slide tab content
+        gsap.to(slider, { x: "-50%", duration: 0.38, ease: "power2.out" });
+        // Slide pill indicator (move right by indicator's own width)
+        const offset = tabBtnChats.offsetWidth;
+        gsap.to(indicator, { x: offset, duration: 0.32, ease: "power2.out" });
+        // Text colors
+        tabBtnNotes.classList.add("text-white");
+        tabBtnNotes.classList.remove("text-slate-400");
+        tabBtnChats.classList.add("text-slate-400");
+        tabBtnChats.classList.remove("text-white");
+        loadNotes();
+      }
+      lucide.createIcons();
+    }
+
+    let isRefreshingNotes = false;
+
+    async function refreshNotes() {
+      if (isRefreshingNotes) return;
+      isRefreshingNotes = true;
+
+      const btn = document.getElementById("refreshNotesBtn");
+      const icon = btn ? btn.querySelector("svg") : null;
+
+      if (btn) btn.style.pointerEvents = "none";
+
+      // Single clean 360deg spin using GSAP (prevents CSS animation double-replay)
+      if (icon) {
+        icon.classList.remove("spin-refresh");
+        gsap.killTweensOf(icon);
+        gsap.fromTo(
+          icon,
+          { rotation: 0 },
+          {
+            rotation: 360,
+            duration: 0.55,
+            ease: "power2.out",
+            clearProps: "transform"
+          }
+        );
+      }
+
+      try {
+        await loadNotes();
+
+        // Brief flash on the notes list
+        const list = document.getElementById("notesList");
+        if (list) {
+          list.style.transition = "opacity 0.15s ease";
+          list.style.opacity = "0.4";
+          setTimeout(() => { list.style.opacity = "1"; }, 150);
+        }
+      } finally {
+        setTimeout(() => {
+          if (btn) btn.style.pointerEvents = "";
+          isRefreshingNotes = false;
+        }, 600);
+      }
+    }
+
+    async function loadNotes() {
+      if (!currentUser) {
+        savedNotes = {};
+        renderNotes();
+        return;
+      }
+
+      // Immediately render cached notes if available so count/list never flash 0
+      try {
+        const cachedNotesRaw = localStorage.getItem(`buddy_cached_notes_${currentUser.id}`);
+        if (cachedNotesRaw) {
+          const parsed = JSON.parse(cachedNotesRaw);
+          if (parsed && typeof parsed === "object") {
+            savedNotes = parsed;
+            renderNotes();
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const headers = await getAuthHeaders();
+        const res = await fetch("/api/notes", { headers });
+        if (res.ok) {
+          savedNotes = await res.json();
+          try {
+            localStorage.setItem(`buddy_cached_notes_${currentUser.id}`, JSON.stringify(savedNotes));
+          } catch (e) {}
+          renderNotes();
+        }
+      } catch (err) {
+        console.error("Failed to load notes:", err);
+      }
+    }
+
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      const badge = document.getElementById("notesCountBadge");
+      const keys = Object.keys(savedNotes || {});
+      badge.textContent = keys.length;
+
+      if (keys.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 italic p-4 text-center">No notes yet.<br>Tap <b class="text-orange-400">+ New</b> to save one!</div>`;
+        return;
+      }
+
+      list.innerHTML = keys.map(title => {
+        const item = savedNotes[title];
+        return `
+          <div class="p-3 rounded-xl bg-[#140602]/60 border border-orange-500/15 hover:border-orange-500/30 transition group cursor-pointer" onclick="openNoteViewer('${encodeURIComponent(title)}')">
+            <div class="flex items-center justify-between mb-1">
+              <h4 class="text-xs font-semibold text-orange-300 truncate">${escapeHtml(title)}</h4>
+              <button onclick="event.stopPropagation(); deleteNote('${encodeURIComponent(title)}')" class="text-slate-500 hover:text-rose-400 p-1 opacity-0 group-hover:opacity-100 transition" title="Delete note">
+                <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-300 line-clamp-3">${escapeHtml(item.content || '')}</p>
+            <p class="text-[9px] text-slate-600 mt-1.5">${item.saved_at ? formatNoteDate(item.saved_at) : ''}</p>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    let confirmResolver = null;
+
+    function showConfirmModal({ title = "Confirm Action", messageHtml = "", confirmText = "Confirm" } = {}) {
+      return new Promise((resolve) => {
+        if (confirmResolver) confirmResolver(false);
+        confirmResolver = resolve;
+
+        const modal = document.getElementById("confirmModal");
+        const card = document.getElementById("confirmModalCard");
+        const titleEl = document.getElementById("confirmModalTitle");
+        const msgEl = document.getElementById("confirmModalMessage");
+        const proceedBtn = document.getElementById("confirmProceedBtn");
+
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.innerHTML = messageHtml;
+        if (proceedBtn) proceedBtn.textContent = confirmText;
+
+        modal.classList.remove("hidden");
+        modal.style.pointerEvents = "auto";
+        lucide.createIcons();
+
+        gsap.killTweensOf([modal, card]);
+        gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" });
+        gsap.fromTo(
+          card,
+          { opacity: 0, scale: 0.94, y: 10 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "power2.out" }
+        );
+      });
+    }
+
+    function resolveConfirmModal(confirmed) {
+      const modal = document.getElementById("confirmModal");
+      const card = document.getElementById("confirmModalCard");
+      const resolver = confirmResolver;
+      confirmResolver = null;
+
+      if (modal) modal.style.pointerEvents = "none";
+      if (card && modal) {
+        gsap.to(card, { opacity: 0, scale: 0.94, y: 8, duration: 0.18, ease: "power2.in" });
+        gsap.to(modal, {
+          opacity: 0,
+          duration: 0.18,
+          ease: "power2.in",
+          onComplete: () => {
+            modal.classList.add("hidden");
+            if (resolver) resolver(Boolean(confirmed));
+          }
+        });
+      } else {
+        if (resolver) resolver(Boolean(confirmed));
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && confirmResolver) {
+        resolveConfirmModal(false);
+      }
+    });
+
+    async function deleteNote(title) {
+      const decodedTitle = decodeURIComponent(title);
+      const confirmed = await showConfirmModal({
+        title: "Delete Note?",
+        messageHtml: `Are you sure you want to delete <span class="text-orange-300 font-semibold">"${escapeHtml(decodedTitle)}"</span>? This action cannot be undone.`,
+        confirmText: "Delete"
+      });
+      if (!confirmed) return;
+
+      try {
+        const headers = await getAuthHeaders();
+        const res = await fetch(`/api/notes/${title}`, { method: "DELETE", headers });
+        if (res.ok) loadNotes();
+      } catch (err) {
+        console.error("Failed to delete note:", err);
+      }
+    }
+
+    function openNoteModal() {
+      document.getElementById("noteModal").classList.remove("hidden");
+      document.getElementById("noteTitle").value = "";
+      document.getElementById("noteContent").value = "";
+      setTimeout(() => document.getElementById("noteTitle").focus(), 100);
+    }
+
+    function closeNoteModal() {
+      document.getElementById("noteModal").classList.add("hidden");
+    }
+
+    function openNoteViewer(encodedTitle) {
+      const title = decodeURIComponent(encodedTitle);
+      const note = savedNotes[title];
+      if (!note) return;
+      document.getElementById("noteViewerTitle").querySelector("span").textContent = title;
+      document.getElementById("noteViewerContent").textContent = note.content || "";
+      document.getElementById("noteViewerDate").textContent = note.saved_at ? "Saved: " + formatNoteDate(note.saved_at) : "";
+      document.getElementById("noteViewerModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function formatNoteDate(isoStr) {
+      const d = new Date(isoStr);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      let hrs = d.getHours();
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      hrs = hrs % 12 || 12;
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const sec = String(d.getSeconds()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy}, ${hrs}:${min}:${sec} ${ampm}`;
+    }
+
+    function closeNoteViewer() {
+      document.getElementById("noteViewerModal").classList.add("hidden");
+    }
+
+    function copyNoteContent() {
+      const content = document.getElementById("noteViewerContent").textContent;
+      navigator.clipboard.writeText(content).then(() => {
+        const btn = document.querySelector('#noteViewerModal button[onclick="copyNoteContent()"]');
+        if (btn) {
+          const orig = btn.innerHTML;
+          btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!`;
+          btn.classList.add("text-emerald-400");
+          setTimeout(() => { btn.innerHTML = orig; btn.classList.remove("text-emerald-400"); lucide.createIcons(); }, 1500);
+        }
+      });
+    }
+
+    async function saveNoteFromModal() {
+      const title = document.getElementById("noteTitle").value.trim();
+      const content = document.getElementById("noteContent").value.trim();
+      if (!title) {
+        document.getElementById("noteTitle").focus();
+        document.getElementById("noteTitle").classList.add("border-rose-500/60");
+        setTimeout(() => document.getElementById("noteTitle").classList.remove("border-rose-500/60"), 1500);
+        return;
+      }
+      if (!content) {
+        document.getElementById("noteContent").focus();
+        document.getElementById("noteContent").classList.add("border-rose-500/60");
+        setTimeout(() => document.getElementById("noteContent").classList.remove("border-rose-500/60"), 1500);
+        return;
+      }
+      try {
+        const authHeaders = await getAuthHeaders();
+        const res = await fetch("/api/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders },
+          body: JSON.stringify({ title, content }),
+        });
+        if (res.ok) {
+          closeNoteModal();
+          loadNotes();
+        }
+      } catch (err) {
+        console.error("Failed to save note:", err);
+      }
+    }
+
+    async function saveResponseAsNote(btn) {
+      if (!currentUser) {
+        openAuthModal('signin');
+        return;
+      }
+      // Get the prose text from the same message bubble
+      const msgGroup = btn.closest(".group");
+      if (!msgGroup) return;
+      const proseEl = msgGroup.querySelector(".prose");
+      if (!proseEl) return;
+      const content = proseEl.innerText.trim();
+      if (!content) return;
+
+      // Auto-generate a title from the first line (truncated)
+      const firstLine = content.split("\n")[0].replace(/[#*_~`>]/g, "").trim();
+      const title = "Chat Note — " + (firstLine.length > 50 ? firstLine.substring(0, 50) + "…" : firstLine);
+
+      try {
+        const authHeaders = await getAuthHeaders();
+        const res = await fetch("/api/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders },
+          body: JSON.stringify({ title, content }),
+        });
+        if (res.ok) {
+          // Visual feedback — swap icon to checkmark and turn green
+          const origHTML = btn.innerHTML;
+          btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          btn.style.pointerEvents = "none";
+          btn.title = "Saved!";
+          setTimeout(() => {
+            btn.innerHTML = origHTML;
+            btn.style.pointerEvents = "";
+            btn.title = "Save to Notes";
+            lucide.createIcons();
+          }, 2000);
+          loadNotes();
+        }
+      } catch (err) {
+        console.error("Failed to save response as note:", err);
+      }
+    }
+
+    function startChatWith(text) {
+      document.getElementById("userInput").value = text;
+      document.getElementById("sendBtn").click();
+    }
+
+    function createNewChat() {
+      // Current chat is safely preserved in sessions array
+      currentSessionId = null;
+      conversationHistory = [];
+      localStorage.setItem(getUserStorageKey("buddy_current_session_id"), "NEW");
+
+      const container = document.getElementById("chatMessages");
+      const hero = document.getElementById("welcomeHero");
+      
+      // Preserve welcome hero, remove chat message nodes
+      Array.from(container.children).forEach(child => {
+        if (child !== hero) child.remove();
+      });
+
+      hero.style.display = "block";
+      gsap.fromTo(hero, { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
+      
+      const input = document.getElementById("userInput");
+      input.value = "";
+      input.style.height = "auto";
+      input.focus();
+
+      // Ensure scroll-to-bottom button is hidden in empty new chat
+      const btn = document.getElementById("scrollToBottomBtn");
+      if (btn) {
+        btn.classList.remove("opacity-100", "pointer-events-auto", "scale-100");
+        btn.classList.add("opacity-0", "pointer-events-none", "scale-90");
+      }
+
+      renderSidebarHistory();
+    }
+
+    function getUserStorageKey(baseKey) {
+      const uid = currentUser ? currentUser.id : "guest";
+      return `${baseKey}_${uid}`;
+    }
+
+    function saveChatToStorage() {
+      if (!currentUser) return; // Do not save history for unauthenticated visitors
+
+      if (conversationHistory.length > 0) {
+        if (!currentSessionId) {
+          currentSessionId = "chat_" + Date.now();
+        }
+        const firstUser = conversationHistory.find(m => m.role === "user");
+        const title = firstUser ? firstUser.content.split("\n")[0].trim().substring(0, 32) : "Conversation";
+        
+        let session = sessions.find(s => s.id === currentSessionId);
+        if (session) {
+          session.messages = [...conversationHistory];
+          if (!session.customTitle) {
+            session.title = title;
+          }
+          session.updatedAt = Date.now();
+        } else {
+          session = {
+            id: currentSessionId,
+            title: title,
+            updatedAt: Date.now(),
+            messages: [...conversationHistory]
+          };
+          sessions.unshift(session);
+        }
+      }
+
+      localStorage.setItem(getUserStorageKey("buddy_sessions"), JSON.stringify(sessions));
+      localStorage.setItem(getUserStorageKey("buddy_current_session_id"), currentSessionId || "NEW");
+      renderSidebarHistory();
+    }
+
+    function loadChatFromStorage() {
+      if (!currentUser) {
+        sessions = [];
+        currentSessionId = null;
+        conversationHistory = [];
+        renderSidebarHistory();
+        renderActiveChat();
+        return;
+      }
+
+      // 1. Load saved sessions for authenticated user
+      const savedSessions = localStorage.getItem(getUserStorageKey("buddy_sessions"));
+      if (savedSessions) {
+        try {
+          sessions = JSON.parse(savedSessions);
+          if (!Array.isArray(sessions)) sessions = [];
+        } catch (e) {
+          sessions = [];
+        }
+      } else {
+        sessions = [];
+      }
+
+      // 2. Determine active session ID
+      const savedActiveId = localStorage.getItem(getUserStorageKey("buddy_current_session_id"));
+      if (savedActiveId && savedActiveId !== "NEW" && sessions.some(s => s.id === savedActiveId)) {
+        currentSessionId = savedActiveId;
+      } else {
+        currentSessionId = null;
+      }
+
+      // 3. Render active session messages
+      const activeSession = sessions.find(s => s.id === currentSessionId);
+      const container = document.getElementById("chatMessages");
+      const hero = document.getElementById("welcomeHero");
+
+      Array.from(container.children).forEach(child => {
+        if (child !== hero) child.remove();
+      });
+
+      if (activeSession && activeSession.messages && activeSession.messages.length > 0) {
+        conversationHistory = [...activeSession.messages];
+        hero.style.display = "none";
+        conversationHistory.forEach(msg => {
+          appendMessageUI(msg.role, msg.content, msg.tools_used, false);
+        });
+      } else {
+        conversationHistory = [];
+        hero.style.display = "block";
+        const btn = document.getElementById("scrollToBottomBtn");
+        if (btn) {
+          btn.classList.remove("opacity-100", "pointer-events-auto", "scale-100");
+          btn.classList.add("opacity-0", "pointer-events-none", "scale-90");
+        }
+      }
+
+      renderSidebarHistory();
+    }
+
+    function switchChatSession(sessionId) {
+      if (sessionId === currentSessionId) return;
+      const targetSession = sessions.find(s => s.id === sessionId);
+      if (!targetSession) return;
+
+      currentSessionId = sessionId;
+      localStorage.setItem(getUserStorageKey("buddy_current_session_id"), currentSessionId);
+
+      conversationHistory = [...targetSession.messages];
+      const container = document.getElementById("chatMessages");
+      const hero = document.getElementById("welcomeHero");
+
+      Array.from(container.children).forEach(child => {
+        if (child !== hero) child.remove();
+      });
+
+      if (conversationHistory.length > 0) {
+        hero.style.display = "none";
+        conversationHistory.forEach(msg => {
+          appendMessageUI(msg.role, msg.content, msg.tools_used, false);
+        });
+        scrollToBottom(false);
+      } else {
+        hero.style.display = "block";
+      }
+
+      renderSidebarHistory();
+    }
+
+    let editingSessionId = null;
+
+    function startRenameChat(sessionId, event) {
+      if (event) event.stopPropagation();
+      editingSessionId = sessionId;
+      renderSidebarHistory();
+      requestAnimationFrame(() => {
+        const input = document.getElementById(`renameInput_${sessionId}`);
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      });
+    }
+
+    function commitRenameChat(sessionId, inputEl) {
+      if (editingSessionId !== sessionId) return;
+      editingSessionId = null;
+      const newTitle = inputEl ? inputEl.value.trim() : "";
+      if (newTitle) {
+        const session = sessions.find(s => s.id === sessionId);
+        if (session) {
+          session.title = newTitle;
+          session.customTitle = true;
+          localStorage.setItem(getUserStorageKey("buddy_sessions"), JSON.stringify(sessions));
+        }
+      }
+      renderSidebarHistory();
+    }
+
+    function cancelRenameChat(sessionId) {
+      if (editingSessionId !== sessionId) return;
+      editingSessionId = null;
+      renderSidebarHistory();
+    }
+
+    function handleRenameKeydown(event, sessionId, inputEl) {
+      event.stopPropagation();
+      if (event.key === "Enter") {
+        event.preventDefault();
+        commitRenameChat(sessionId, inputEl);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        cancelRenameChat(sessionId);
+      }
+    }
+
+    async function deleteChatSession(sessionId, event) {
+      if (event) {
+        event.stopPropagation();
+      }
+      const target = sessions.find(s => s.id === sessionId);
+      const chatTitle = target ? (target.title || "Conversation") : "this chat";
+      const confirmed = await showConfirmModal({
+        title: "Delete Chat?",
+        messageHtml: `Are you sure you want to delete <span class="text-orange-300 font-semibold">"${escapeHtml(chatTitle)}"</span>? This action cannot be undone.`,
+        confirmText: "Delete"
+      });
+      if (!confirmed) return;
+
+      if (editingSessionId === sessionId) editingSessionId = null;
+      sessions = sessions.filter(s => s.id !== sessionId);
+      localStorage.setItem(getUserStorageKey("buddy_sessions"), JSON.stringify(sessions));
+
+      if (currentSessionId === sessionId) {
+        if (sessions.length > 0) {
+          switchChatSession(sessions[0].id);
+        } else {
+          createNewChat();
+        }
+      } else {
+        renderSidebarHistory();
+      }
+    }
+
+    function renderSidebarHistory() {
+      const list = document.getElementById("chatHistoryList");
+      if (!sessions || sessions.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 px-3 py-3 italic">No saved conversations</div>`;
+        return;
+      }
+
+      list.innerHTML = sessions.map(session => {
+        const isActive = session.id === currentSessionId;
+        const isEditing = session.id === editingSessionId;
+        const activeClasses = isActive
+          ? "bg-gradient-to-r from-orange-950/70 to-black/90 border-orange-500/40 text-white shadow-[0_2px_12px_rgba(255,100,0,0.15)]"
+          : "bg-white/[0.03] hover:bg-white/[0.08] border-white/5 hover:border-orange-500/25 text-slate-300 hover:text-white";
+
+        const title = session.title || "Conversation";
+
+        if (isEditing) {
+          return `
+            <div onclick="event.stopPropagation()" class="group relative px-2.5 py-2 rounded-2xl border border-orange-500/50 bg-[#1a0a04] text-xs flex items-center justify-between gap-1.5 shadow-[0_2px_12px_rgba(255,100,0,0.18)]">
+              <span class="flex items-center gap-2 flex-1 min-w-0">
+                <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 text-orange-400"></i>
+                <input
+                  id="renameInput_${session.id}"
+                  type="text"
+                  value="${escapeHtml(title)}"
+                  maxlength="60"
+                  onclick="event.stopPropagation()"
+                  onkeydown="handleRenameKeydown(event, '${session.id}', this)"
+                  onblur="commitRenameChat('${session.id}', this)"
+                  class="w-full bg-black/60 border border-orange-500/40 focus:border-orange-400 rounded-lg px-2 py-0.5 text-xs text-white focus:outline-none"
+                  style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; line-height: 1.4;"
+                />
+              </span>
+              <button type="button" onmousedown="event.preventDefault(); commitRenameChat('${session.id}', document.getElementById('renameInput_${session.id}'))" class="p-1 text-emerald-400 hover:bg-emerald-500/15 rounded-lg transition shrink-0" title="Save name">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div onclick="switchChatSession('${session.id}')" class="group relative px-3 py-2.5 rounded-2xl border ${activeClasses} text-xs transition-all cursor-pointer flex items-center justify-between gap-2">
+            <span class="truncate flex items-center gap-2 flex-1 min-w-0">
+              <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 ${isActive ? 'text-orange-400' : 'text-slate-500 group-hover:text-orange-400'}"></i>
+              <span ondblclick="startRenameChat('${session.id}', event)" class="truncate font-normal" title="Double-click or click edit to rename">${escapeHtml(title)}</span>
+            </span>
+            <div class="flex items-center gap-1 shrink-0">
+              ${isActive ? '<span class="text-[9.5px] text-orange-400 font-medium bg-orange-500/15 px-1.5 py-0.5 rounded-md border border-orange-500/25">Active</span>' : ''}
+              <button onclick="startRenameChat('${session.id}', event)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-orange-300 hover:bg-orange-500/15 rounded-lg transition" title="Rename chat">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+              </button>
+              <button onclick="deleteChatSession('${session.id}', event)" class="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 rounded-lg transition" title="Delete chat">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // 💬 CHAT SUBMISSION & AGENT EXECUTION
+    // ==========================================
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      if (isProcessing) return;
+
+      const input = document.getElementById("userInput");
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      if (!currentUser) {
+        openAuthModal('signin');
+        return;
+      }
+
+      // GSAP Button Pop Micro-interaction
+      gsap.fromTo("#sendBtn", { scale: 0.85 }, { scale: 1, duration: 0.35, ease: "back.out(2)" });
+
+      // Smoothly hide hero if visible
+      const hero = document.getElementById("welcomeHero");
+      if (hero.style.display !== "none") {
+        gsap.to(hero, {
+          opacity: 0,
+          y: -25,
+          scale: 0.96,
+          duration: 0.4,
+          ease: "power2.inOut",
+          onComplete: () => { hero.style.display = "none"; }
+        });
+      }
+
+      if (!currentSessionId) {
+        currentSessionId = "chat_" + Date.now();
+        const firstLine = userText.split("\n")[0].trim();
+        const title = firstLine.substring(0, 32) || "New Conversation";
+        sessions.unshift({
+          id: currentSessionId,
+          title: title,
+          updatedAt: Date.now(),
+          messages: []
+        });
+      }
+
+      appendMessageUI("user", userText, [], true);
+      conversationHistory.push({ role: "user", content: userText });
+      saveChatToStorage();
+
+      input.value = "";
+      input.style.height = "auto";
+
+      showStatus("Buddy is Thinking");
+      scrollToBottom(true);
+      isProcessing = true;
+      document.getElementById("sendBtn").disabled = true;
+
+      try {
+        const authHeaders = await getAuthHeaders();
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders },
+          body: JSON.stringify({
+            messages: conversationHistory,
+            preferred_model: "auto"
+          })
+        });
+
+        const data = await response.json();
+        hideStatus();
+
+        if (!response.ok) {
+          throw new Error(data.detail || "Server error occurred");
+        }
+
+        appendMessageUI("assistant", data.answer, data.tools_used, true);
+        conversationHistory.push({
+          role: "assistant",
+          content: data.answer,
+          tools_used: data.tools_used
+        });
+        saveChatToStorage();
+
+        if (data.tools_used && data.tools_used.some(t => t.tool.includes("note"))) {
+          loadNotes();
+        }
+
+      } catch (err) {
+        hideStatus();
+        appendErrorUI(err.message);
+      } finally {
+        isProcessing = false;
+        document.getElementById("sendBtn").disabled = false;
+      }
+    }
+
+    function handleChatScroll() {
+      const container = document.getElementById("chatMessages");
+      const btn = document.getElementById("scrollToBottomBtn");
+      if (!container || !btn) return;
+
+      // Always hide if on empty new chat screen or no messages
+      if (!conversationHistory || conversationHistory.length === 0) {
+        btn.classList.remove("opacity-100", "pointer-events-auto", "scale-100");
+        btn.classList.add("opacity-0", "pointer-events-none", "scale-90");
+        return;
+      }
+
+      const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+
+      // Show button only when scrolled up more than 140px in a chat with messages
+      if (distanceFromBottom > 140) {
+        btn.classList.remove("opacity-0", "pointer-events-none", "scale-90");
+        btn.classList.add("opacity-100", "pointer-events-auto", "scale-100");
+      } else {
+        btn.classList.remove("opacity-100", "pointer-events-auto", "scale-100");
+        btn.classList.add("opacity-0", "pointer-events-none", "scale-90");
+      }
+    }
+
+    function scrollToBottom(smooth = true) {
+      const container = document.getElementById("chatMessages");
+      const btn = document.getElementById("scrollToBottomBtn");
+      if (btn) {
+        btn.classList.remove("opacity-100", "pointer-events-auto", "scale-100");
+        btn.classList.add("opacity-0", "pointer-events-none", "scale-90");
+      }
+      if (!container) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          container.scrollTo({
+            top: container.scrollHeight + 1000,
+            behavior: smooth ? "smooth" : "auto"
+          });
+        });
+      });
+    }
+
+    function appendMessageUI(role, content, toolsUsed = [], animate = false) {
+      const container = document.getElementById("chatMessages");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = role === "user" 
+        ? "w-full max-w-3xl mx-auto flex justify-end items-center my-2" 
+        : "w-full max-w-3xl mx-auto flex gap-3.5 items-start justify-start group my-3";
+
+      if (role === "user") {
+        msgDiv.innerHTML = `<div class="user-bubble select-text">${escapeHtml(content.trim())}</div>`;
+        container.appendChild(msgDiv);
+
+        if (animate) {
+          gsap.from(msgDiv.querySelector(".user-bubble"), {
+            y: 10,
+            opacity: 0,
+            scale: 0.95,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+        }
+      } else {
+        msgDiv.innerHTML = `
+          <!-- Mini Orange Kimi Mascot Avatar -->
+          <div class="agent-mini-orb w-7 h-7 rounded-full orange-kimi-mini shrink-0 mt-0.5 flex items-center justify-center relative shadow-md">
+            <div class="flex items-center gap-[4.5px] z-10">
+              <div class="kimi-eye-mini"></div>
+              <div class="kimi-eye-mini"></div>
+            </div>
+          </div>
+
+          <div class="agent-content flex-1 min-w-0 space-y-2">
+            <!-- Header indicator (Clean, no sparkle icon) -->
+            <div class="flex items-center text-xs text-slate-400 font-medium">
+              <span class="text-slate-300 font-medium tracking-wide">Buddy</span>
+            </div>
+
+            <!-- Clean, open prose with no harsh card borders -->
+            <div class="prose prose-invert max-w-none text-[#F1EAE5] text-[14.5px] leading-[1.7] tracking-[-0.01em]">
+            </div>
+
+            <!-- Kimi-style Action Icons Bar (Volume, Copy, Regenerate, Thumbs-up, Thumbs-down) -->
+            <div class="action-bar flex items-center gap-1 pt-1.5 text-slate-500 opacity-60 group-hover:opacity-100 transition-opacity">
+              <button onclick="speakMessage(this)" class="p-1.5 rounded-lg hover:text-orange-300 hover:bg-white/5 transition active:scale-90" title="Read aloud">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="copyMessageText(this)" class="p-1.5 rounded-lg hover:text-orange-300 hover:bg-white/5 transition active:scale-90" title="Copy response">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="retryLastMessage()" class="p-1.5 rounded-lg hover:text-orange-300 hover:bg-white/5 transition active:scale-90" title="Regenerate">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="rateMessage(this, 'up')" class="p-1.5 rounded-lg hover:text-emerald-400 hover:bg-white/5 transition active:scale-90" title="Good response">
+                <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="rateMessage(this, 'down')" class="p-1.5 rounded-lg hover:text-rose-400 hover:bg-white/5 transition active:scale-90" title="Bad response">
+                <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="saveResponseAsNote(this)" class="p-1.5 rounded-lg hover:text-orange-300 hover:bg-white/5 transition active:scale-90" title="Save to Notes">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(msgDiv);
+
+        const proseEl = msgDiv.querySelector(".prose");
+        const actionBar = msgDiv.querySelector(".action-bar");
+
+        if (animate) {
+          gsap.from(msgDiv.querySelector(".agent-mini-orb"), {
+            scale: 0.3,
+            opacity: 0,
+            duration: 0.35,
+            ease: "back.out(2)"
+          });
+
+          // Hide action bar while typewriter is streaming
+          actionBar.style.opacity = "0";
+          actionBar.style.pointerEvents = "none";
+
+          // Smooth word/token streaming reveal
+          const tokens = content.match(/\S+|\s+/g) || [content];
+          let currentIdx = 0;
+          let streamedText = "";
+          const delay = tokens.length > 150 ? 12 : 18;
+
+          const streamTimer = setInterval(() => {
+            if (currentIdx < tokens.length) {
+              const step = tokens.length > 200 ? 3 : (tokens.length > 70 ? 2 : 1);
+              for (let i = 0; i < step && currentIdx < tokens.length; i++) {
+                streamedText += tokens[currentIdx];
+                currentIdx++;
+              }
+
+              proseEl.innerHTML = marked.parse(streamedText);
+              
+              // Place blinking cursor at the end of the streaming text
+              const lastEl = proseEl.querySelector("p:last-of-type, li:last-of-type, h1:last-of-type, h2:last-of-type, h3:last-of-type, div:last-of-type");
+              if (lastEl) {
+                const cursor = document.createElement("span");
+                cursor.className = "typewriter-cursor";
+                lastEl.appendChild(cursor);
+              } else {
+                proseEl.innerHTML += `<span class="typewriter-cursor"></span>`;
+              }
+
+              container.scrollTop = container.scrollHeight;
+            } else {
+              clearInterval(streamTimer);
+              proseEl.innerHTML = marked.parse(content);
+              
+              msgDiv.querySelectorAll("pre code").forEach((el) => {
+                hljs.highlightElement(el);
+              });
+              
+              actionBar.style.pointerEvents = "auto";
+              gsap.to(actionBar, { opacity: 0.6, duration: 0.35, ease: "power2.out" });
+              container.scrollTop = container.scrollHeight;
+            }
+          }, delay);
+
+        } else {
+          proseEl.innerHTML = marked.parse(content);
+          msgDiv.querySelectorAll("pre code").forEach((el) => {
+            hljs.highlightElement(el);
+          });
+          actionBar.style.opacity = "0.6";
+        }
+      }
+
+      scrollToBottom(animate);
+
+      msgDiv.querySelectorAll("pre code").forEach((el) => {
+        hljs.highlightElement(el);
+      });
+      lucide.createIcons();
+    }
+
+    function appendErrorUI(message) {
+      const container = document.getElementById("chatMessages");
+      const errDiv = document.createElement("div");
+      errDiv.className = "max-w-3xl mx-auto flex gap-3.5 justify-start";
+      errDiv.innerHTML = `
+        <div class="w-6 h-6 rounded-full bg-rose-600/40 border border-rose-500/60 flex items-center justify-center text-[10px] text-rose-300 shrink-0 mt-1">!</div>
+        <div class="max-w-[85%] bg-rose-950/20 border border-rose-500/30 text-rose-300 rounded-[18px] p-4 text-xs leading-relaxed">
+          ${escapeHtml(message)}
+        </div>
+      `;
+      container.appendChild(errDiv);
+      gsap.from(errDiv, { opacity: 0, y: 15, duration: 0.35, ease: "power2.out" });
+      scrollToBottom(true);
+    }
+
+    // Cute Look-Left -> Look-Right -> Center -> Double-Blink loop matching the home page mascot
+    let thinkingTween = null;
+
+    function showStatus(text = "Buddy is Thinking") {
+      const el = document.getElementById("chatStatusIndicator");
+      document.getElementById("chatStatusText").textContent = text || "Buddy is Thinking";
+      el.classList.remove("hidden");
+      gsap.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" });
+      scrollToBottom(true);
+
+      if (thinkingTween) thinkingTween.kill();
+      
+      const thinkingEyesContainer = document.getElementById("thinkingEyes");
+      const miniEyes = thinkingEyesContainer ? thinkingEyesContainer.querySelectorAll(".kimi-eye-mini") : [];
+      
+      gsap.set(thinkingEyesContainer, { x: 0, y: 0 });
+      gsap.set(miniEyes, { scaleY: 1, transformOrigin: "center center" });
+
+      thinkingTween = gsap.timeline({ repeat: -1, repeatDelay: 0.25 });
+      thinkingTween
+        // 1. Look clearly to left (immediate and noticeable)
+        .to(thinkingEyesContainer, { x: -3.5, duration: 0.3, ease: "power2.inOut" })
+        .to({}, { duration: 0.25 }) // hold glance left
+        // 2. Look smoothly across to right
+        .to(thinkingEyesContainer, { x: 3.5, duration: 0.4, ease: "power2.inOut" })
+        .to({}, { duration: 0.25 }) // hold glance right
+        // 3. Return to center
+        .to(thinkingEyesContainer, { x: 0, duration: 0.25, ease: "power2.out" })
+        .to({}, { duration: 0.15 })
+        // 4. Double blink (same signature blink from home page)
+        .to(miniEyes, { scaleY: 0.05, duration: 0.07, ease: "power1.in" })
+        .to(miniEyes, { scaleY: 1, duration: 0.09, ease: "power1.out" })
+        .to({}, { duration: 0.1 })
+        .to(miniEyes, { scaleY: 0.05, duration: 0.06, ease: "power1.in" })
+        .to(miniEyes, { scaleY: 1, duration: 0.09, ease: "power1.out" });
+    }
+
+    function hideStatus() {
+      if (thinkingTween) {
+        thinkingTween.kill();
+        thinkingTween = null;
+        const thinkingEyesContainer = document.getElementById("thinkingEyes");
+        const miniEyes = thinkingEyesContainer ? thinkingEyesContainer.querySelectorAll(".kimi-eye-mini") : [];
+        gsap.set(thinkingEyesContainer, { x: 0, y: 0 });
+        gsap.set(miniEyes, { scaleY: 1 });
+      }
+      const el = document.getElementById("chatStatusIndicator");
+      gsap.to(el, { opacity: 0, duration: 0.2, onComplete: () => { 
+        el.classList.add("hidden"); 
+        scrollToBottom(false);
+      }});
+    }
+
+    function toggleToolDetail(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        if (el.classList.contains("hidden")) {
+          el.classList.remove("hidden");
+          gsap.fromTo(el, { opacity: 0, height: 0 }, { opacity: 1, height: "auto", duration: 0.35, ease: "power2.out" });
+        } else {
+          gsap.to(el, {
+            opacity: 0,
+            height: 0,
+            duration: 0.25,
+            ease: "power2.in",
+            onComplete: () => el.classList.add("hidden")
+          });
+        }
+      }
+    }
+
+    function copyMessageText(btn) {
+      const container = btn.closest(".agent-content") || btn.closest(".max-w-3xl");
+      const prose = container ? container.querySelector(".prose") : null;
+      if (prose) {
+        navigator.clipboard.writeText(prose.innerText).then(() => {
+          btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>`;
+          lucide.createIcons();
+          setTimeout(() => {
+            btn.innerHTML = `<i data-lucide="copy" class="w-3.5 h-3.5"></i>`;
+            lucide.createIcons();
+          }, 1800);
+        });
+      }
+    }
+
+    function speakMessage(btn) {
+      const container = btn.closest(".agent-content") || btn.closest(".max-w-3xl");
+      const prose = container ? container.querySelector(".prose") : null;
+      if (!prose) return;
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        btn.classList.remove("text-orange-400");
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(prose.innerText);
+      utterance.onend = () => { btn.classList.remove("text-orange-400"); };
+      utterance.onerror = () => { btn.classList.remove("text-orange-400"); };
+      btn.classList.add("text-orange-400");
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function retryLastMessage() {
+      if (isProcessing) return;
+      if (conversationHistory.length === 0) return;
+
+      // Find the last assistant message index
+      let lastAssistantIdx = -1;
+      for (let i = conversationHistory.length - 1; i >= 0; i--) {
+        if (conversationHistory[i].role === "assistant") {
+          lastAssistantIdx = i;
+          break;
+        }
+      }
+
+      // If there's an assistant message, remove it from history
+      if (lastAssistantIdx !== -1) {
+        conversationHistory.splice(lastAssistantIdx, 1);
+      }
+
+      // Remove the last assistant message DOM element from chatMessages
+      const container = document.getElementById("chatMessages");
+      const assistantDivs = container.querySelectorAll(".group");
+      if (assistantDivs.length > 0) {
+        assistantDivs[assistantDivs.length - 1].remove();
+      }
+
+      // Ensure we have a user message to regenerate a response for
+      const hasUserMsg = conversationHistory.some(m => m.role === "user");
+      if (!hasUserMsg) return;
+
+      showStatus("Buddy is Thinking");
+      isProcessing = true;
+      document.getElementById("sendBtn").disabled = true;
+
+      try {
+        const authHeaders = await getAuthHeaders();
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders },
+          body: JSON.stringify({
+            messages: conversationHistory,
+            preferred_model: "auto"
+          })
+        });
+
+        const data = await response.json();
+        hideStatus();
+
+        if (!response.ok) {
+          throw new Error(data.detail || "Server error occurred");
+        }
+
+        appendMessageUI("assistant", data.answer, data.tools_used, true);
+        conversationHistory.push({
+          role: "assistant",
+          content: data.answer,
+          tools_used: data.tools_used
+        });
+        saveChatToStorage();
+
+        if (data.tools_used && data.tools_used.some(t => t.tool.includes("note"))) {
+          loadNotes();
+        }
+      } catch (err) {
+        hideStatus();
+        appendErrorUI(err.message);
+      } finally {
+        isProcessing = false;
+        document.getElementById("sendBtn").disabled = false;
+      }
+    }
+
+    function rateMessage(btn, type) {
+      if (type === 'up') {
+        btn.classList.toggle("text-emerald-400");
+      } else {
+        btn.classList.toggle("text-rose-400");
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

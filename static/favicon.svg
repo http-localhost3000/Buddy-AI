@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="buddyGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFA84D" />
+      <stop offset="45%" stop-color="#FF6E05" />
+      <stop offset="75%" stop-color="#D64600" />
+      <stop offset="100%" stop-color="#8A2600" />
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#ffffff" flood-opacity="0.9"/>
+    </filter>
+  </defs>
+  <!-- Mascot Sphere -->
+  <circle cx="50" cy="50" r="46" fill="url(#buddyGrad)" />
+  <!-- Specular 3D highlight overlay -->
+  <ellipse cx="44" cy="24" rx="22" ry="10" fill="#ffffff" opacity="0.18" />
+  <!-- Left Vertical Pill Eye -->
+  <rect x="36" y="39" width="10" height="22" rx="5" fill="#ffffff" filter="url(#glow)" />
+  <!-- Right Vertical Pill Eye -->
+  <rect x="54" y="39" width="10" height="22" rx="5" fill="#ffffff" filter="url(#glow)" />
+</svg>
